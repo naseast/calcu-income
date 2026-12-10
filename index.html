@@ -216,9 +216,9 @@
                 <div id="external-config-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5">
                     <span class="text-xs font-bold text-amber-900 uppercase block">2. ตั้งค่าการเชื่อมต่อ Cloud (สำหรับเว็บที่อัปโหลดขึ้น GitHub Pages)</span>
                     <p class="text-xs text-amber-800 leading-relaxed">
-                        หากเปิดไฟล์บน GitHub Pages ให้วางค่า Config ของระบบ Cloud ลงในช่องด้านล่าง 1 ครั้ง จากนั้นกดปุ่ม <strong>"คัดลอกลิงก์เปิดบนโทรศัพท์"</strong> ด้านบนเพื่อส่งเข้ามือถือได้เลย
+                        คัดลอกโค้ด <strong>firebaseConfig</strong> จากเว็บ <a href="https://console.firebase.google.com" target="_blank" rel="noopener" class="underline font-bold text-amber-950">Firebase Console</a> มาวางลงในช่องด้านล่าง 1 ครั้ง ระบบจะจำค่าไว้ให้และกดปุ่ม <strong>"คัดลอกลิงก์เปิดบนโทรศัพท์"</strong> ด้านบนเพื่อส่งเข้ามือถือได้ทันที
                     </p>
-                    <textarea id="custom-cloud-config-input" rows="3" placeholder='วาง JSON Config เช่น {"apiKey":"...","projectId":"..."}'
+                    <textarea id="custom-cloud-config-input" rows="4" placeholder='วางโค้ด firebaseConfig จาก Firebase Console ได้เลย เช่น const firebaseConfig = { apiKey: "...", projectId: "..." };'
                         class="w-full p-2.5 text-xs font-mono bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
                     <button type="button" onclick="applyCustomFirebaseConfig()" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer">
                         บันทึกการเชื่อมต่อ Cloud
@@ -1326,7 +1326,16 @@
         // =========================================================================
         // REAL-TIME CLOUD SYNC & MASTER CATALOGS
         // =========================================================================
-        const CUSTOM_FIREBASE_CONFIG = null;
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA9bzfQjoUXCZ4dAROBSGsFmtDEEdWkdhU",
+            authDomain: "testingwebsite-13ae5.firebaseapp.com",
+            projectId: "testingwebsite-13ae5",
+            storageBucket: "testingwebsite-13ae5.firebasestorage.app",
+            messagingSenderId: "1080194343926",
+            appId: "1:1080194343926:web:627a6db97910b929b51dd7",
+            measurementId: "G-X3T9KL17RL"
+        };
+        const SAVED_FB_CFG_KEY = 'calcu_income_fb_cfg_v1';
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'calcu-income-app';
         const OTHER_OPTION = 'อื่นๆ (ระบุ)';
@@ -1456,7 +1465,7 @@
         const saveTimers = {};
 
         // =========================================================================
-        // DATE & URL HASH HELPERS
+        // DATE & URL HASH / CONFIG HELPERS
         // =========================================================================
         function getTodayISO() {
             const d = new Date();
@@ -1491,7 +1500,41 @@
             return new TextDecoder().decode(bytes);
         }
 
+        function parseFirebaseConfigInput(rawText) {
+            const text = String(rawText || '').trim();
+            if (!text) return null;
+            try {
+                const direct = JSON.parse(text);
+                if (direct && direct.apiKey && direct.projectId) return direct;
+            } catch (_) {}
+
+            const match = text.match(/\{[\s\S]*?apiKey[\s\S]*?\}/);
+            if (!match) return null;
+            let objStr = match[0];
+            objStr = objStr.replace(/\/\/.*$/gm, '');
+            objStr = objStr.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+            objStr = objStr.replace(/:\s*'([^']*)'/g, ': "$1"');
+            objStr = objStr.replace(/,\s*}/g, '}');
+            try {
+                const parsed = JSON.parse(objStr);
+                if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+            } catch (_) {}
+            return null;
+        }
+
         function parseUrlHashParams() {
+            // 1. Load previously saved connection config on this browser if available
+            try {
+                const savedCfg = localStorage.getItem(SAVED_FB_CFG_KEY);
+                if (savedCfg) {
+                    const parsedSaved = JSON.parse(savedCfg);
+                    if (parsedSaved && parsedSaved.apiKey && parsedSaved.projectId) {
+                        runtimeCustomConfig = parsedSaved;
+                    }
+                }
+            } catch (_) {}
+
+            // 2. Override from URL hash (#room=...&cfg=...) when opened via mobile share link
             try {
                 const hash = (window.location.hash || '').replace(/^#/, '');
                 if (!hash) return;
@@ -1505,6 +1548,7 @@
                     const parsedCfg = JSON.parse(decodeUtf8Base64(cfgB64));
                     if (parsedCfg && parsedCfg.apiKey && parsedCfg.projectId) {
                         runtimeCustomConfig = parsedCfg;
+                        try { localStorage.setItem(SAVED_FB_CFG_KEY, JSON.stringify(parsedCfg)); } catch (_) {}
                     }
                 }
             } catch (_) {}
@@ -1551,13 +1595,16 @@
         }
 
         // =========================================================================
-        // FIRESTORE REAL-TIME ENGINE (RULES 1, 2, 3 STRICTLY ENFORCED)
+        // FIRESTORE REAL-TIME ENGINE
         // =========================================================================
         async function initFirebaseAndSync() {
             const cfg = getEffectiveFirebaseConfig();
             const extBox = document.getElementById('external-config-box');
             if (typeof __firebase_config === 'undefined' && extBox) {
                 extBox.classList.remove('hidden');
+                if (runtimeCustomConfig) {
+                    document.getElementById('custom-cloud-config-input').value = JSON.stringify(runtimeCustomConfig);
+                }
             }
 
             if (!cfg) {
@@ -1574,7 +1621,6 @@
                     fbDb = getFirestore(fbApp);
                 }
 
-                // RULE 3: Authenticate FIRST before any Firestore operations
                 if (!fbAuth.currentUser) {
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(fbAuth, __initial_auth_token);
@@ -1693,7 +1739,7 @@
                 },
                 (error) => {
                     console.error('Cases listener error:', error);
-                    updateCloudStatus('error', 'ซิงก์ขัดข้อง (ตรวจสอบสิทธิ์)');
+                    updateCloudStatus('error', 'ซิงก์ขัดข้อง (ตรวจสอบกฎ Firestore)');
                 }
             );
         }
@@ -1874,7 +1920,6 @@
             const n = c.note;
             const cl = c.calc;
 
-            // Doc 1
             setChk('doc1-has', n.doc1.has);
             setVal('doc1-borrowerName', n.doc1.borrowerName);
             setVal('doc1-empStatus', n.doc1.empStatus);
@@ -1888,7 +1933,6 @@
             setVal('doc1-gPosition', n.doc1.gPosition);
             setVal('doc1-gIncome', n.doc1.gIncome);
 
-            // Doc 2 & Doc 5 (Vehicles)
             ['doc2', 'doc5'].forEach(docKey => {
                 setChk(`${docKey}-has`, n[docKey].has);
                 setVal(`${docKey}-brand`, n[docKey].brand);
@@ -1903,28 +1947,23 @@
                 setVal(`${docKey}-price`, n[docKey].price);
             });
 
-            // Docs 3, 4, 6, 7, 9
             [3, 4, 6, 7, 9].forEach(num => {
                 setChk(`doc${num}-has`, n[`doc${num}`].has);
                 setVal(`doc${num}-remark`, n[`doc${num}`].remark);
             });
 
-            // Doc 8
             setChk('doc8-hasCarPhoto', n.doc8.hasCarPhoto);
             setChk('doc8-hasChassisPhoto', n.doc8.hasChassisPhoto);
             setVal('doc8-remark', n.doc8.remark);
 
-            // Extra Note & Header K3
             setVal('note-extraNote', n.extraNote);
             setVal('input-k3', cl.k3);
 
-            // Calc Toggles
             setChk('toggle-guarantor', cl.hasGuarantor);
             setChk('toggle-guarantor-slip', cl.hasGuarantor);
             setChk('toggle-ncb', cl.ncb);
             setChk('toggle-outlier', cl.outlier);
 
-            // Statement Rows
             for (let i = 0; i < 6; i++) {
                 const br = cl.bRows[i] || { month: DEFAULT_MONTHS[i], mid: '', end: '', sal: '', o50: '', o100: '' };
                 const gr = cl.gRows[i] || { month: DEFAULT_MONTHS[i], mid: '', end: '', sal: '', o50: '', o100: '' };
@@ -1934,7 +1973,6 @@
                 });
             }
 
-            // Salary Slips
             ['date', 'base', 'total', 'net', 'exp', 'o50', 'o100', 'bonus'].forEach(f => {
                 setVal(`slip-b-${f}`, cl.bSlip[f]);
                 setVal(`slip-g-${f}`, cl.gSlip[f]);
@@ -2926,7 +2964,6 @@
             document.getElementById('b-final-b14').textContent = fmtInt(m.bStmt.total);
             document.getElementById('stmt-borrower-result-badge').textContent = `${fmtInt(m.bStmt.total)} บาท`;
 
-            // Outlier Section & Row Highlights
             document.getElementById('section-outlier').classList.toggle('hidden', !cl.outlier);
             document.getElementById('out-median').textContent = fmt(m.out.median);
             document.getElementById('out-range').textContent = `${fmt(m.out.low)} - ${fmt(m.out.high)}`;
@@ -2950,7 +2987,6 @@
                 }
             }
 
-            // Guarantor Statement Section
             document.getElementById('section-guarantor-stmt').classList.toggle('hidden', !cl.hasGuarantor);
             document.getElementById('g-ncb-note').textContent = cl.ncb
                 ? 'เปิดโหมดชี้แจง NCB: ไม่นำรายได้ อื่นๆ (50%) มารวมในผลลัพธ์ผู้ค้ำ'
@@ -3294,7 +3330,12 @@
             const nextRoom = sanitizeRoomId(raw);
             currentWorkspaceId = nextRoom;
             try {
-                window.location.hash = `room=${encodeURIComponent(currentWorkspaceId)}`;
+                const params = new URLSearchParams();
+                params.set('room', currentWorkspaceId);
+                if (runtimeCustomConfig && typeof __firebase_config === 'undefined') {
+                    params.set('cfg', encodeUtf8Base64(JSON.stringify(runtimeCustomConfig)));
+                }
+                window.location.hash = params.toString();
             } catch (_) {}
             updateCloudStatus('connecting', 'กำลังสลับห้องซิงก์...');
             if (currentUser && fbDb) {
@@ -3322,21 +3363,20 @@
         function applyCustomFirebaseConfig() {
             const raw = (document.getElementById('custom-cloud-config-input').value || '').trim();
             if (!raw) {
-                showToast('กรุณาวาง JSON Config ก่อนบันทึก');
+                showToast('กรุณาวางโค้ด firebaseConfig ก่อนบันทึก');
                 return;
             }
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) {
-                    showToast('Config ไม่ครบถ้วน (ต้องมี apiKey และ projectId)');
-                    return;
-                }
-                runtimeCustomConfig = parsed;
-                initFirebaseAndSync();
-                showToast('บันทึกการเชื่อมต่อ Cloud เรียบร้อย');
-            } catch (_) {
-                showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+            const parsed = parseFirebaseConfigInput(raw);
+            if (!parsed) {
+                showToast('ไม่พบค่า apiKey หรือ projectId ในโค้ดที่วาง กรุณาคัดลอกใหม่');
+                return;
             }
+            runtimeCustomConfig = parsed;
+            try {
+                localStorage.setItem(SAVED_FB_CFG_KEY, JSON.stringify(parsed));
+            } catch (_) {}
+            initFirebaseAndSync();
+            showToast('บันทึกการเชื่อมต่อ Cloud เรียบร้อย');
         }
 
         function exportTodayJson() {
