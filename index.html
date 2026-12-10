@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบคำนวณรายได้ & จดโน้ตวิเคราะห์สินเชื่อ (Daily 1-Day Mode)</title>
+    <title>ระบบคำนวณรายได้ & จดโน้ตวิเคราะห์สินเชื่อ (Real-Time Cloud Sync)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Noto Sans Thai, Sarabun & Prompt -->
@@ -69,32 +69,97 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.32s ease-in-out; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
 
-    <!-- ==================== 1-DAY DAILY SECURITY BANNER ==================== -->
+    <!-- ==================== LOGIN GATE SCREEN ==================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 p-4">
+        <div id="login-card" class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+            <div class="bg-navy-900 px-6 py-7 text-center border-b border-slate-800">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-brand-600/20 border border-brand-500/40 text-brand-400 flex items-center justify-center shadow-inner">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                </div>
+                <h1 class="text-lg sm:text-xl font-bold text-white font-display">ระบบคำนวณรายได้ & วิเคราะห์สินเชื่อ</h1>
+                <p class="text-xs text-slate-400 mt-1">กรุณาเข้าสู่ระบบเพื่อเข้าถึงข้อมูลและซิงก์ Real-time</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="p-6 sm:p-7 space-y-4">
+                <div id="login-error" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span id="login-error-text">ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง</span>
+                </div>
+
+                <div>
+                    <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">ชื่อผู้ใช้งาน (Username)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </span>
+                        <input type="text" id="login-username" autocomplete="username" required placeholder="กรอกชื่อผู้ใช้งาน"
+                            class="w-full pl-10 pr-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">รหัสผ่าน (Password)</label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                        </span>
+                        <input type="password" id="login-password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน"
+                            class="w-full pl-10 pr-10 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition-colors">
+                        <button type="button" onclick="toggleLoginPasswordVisibility()" title="แสดง/ซ่อนรหัสผ่าน"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                            <svg id="login-eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md hover:shadow-lg transition-all cursor-pointer">
+                    เข้าสู่ระบบ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== PROTECTED APP SHELL ==================== -->
+    <div id="app-shell" class="hidden min-h-screen flex-col">
+
+    <!-- ==================== REAL-TIME CLOUD SYNC BANNER ==================== -->
     <div class="bg-navy-950 text-white px-4 py-2 text-xs sm:text-sm border-b border-slate-800 sticky top-0 z-50">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer" title="เปิด/ปิดรายการเคส">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
-                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 shrink-0">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>
                 </span>
                 <span class="font-medium text-slate-200 truncate">
-                    <strong class="text-amber-400 font-display">บันทึกเฉพาะวันนี้ (1 วัน)</strong> <span class="hidden xl:inline text-slate-400">— ล้างอัตโนมัติเมื่อขึ้นวันใหม่</span>
+                    <strong class="text-emerald-400 font-display">บันทึก & ซิงก์ Real-time</strong> <span class="hidden xl:inline text-slate-400">— อัปเดตข้อมูลตรงกันทันทีทั้งคอมและมือถือ</span>
                 </span>
-                <button type="button" id="storage-status-badge" onclick="openSyncModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors cursor-pointer shrink-0">
-                    ✓ ซิงก์ข้ามแท็บพร้อมใช้งาน
+                <button type="button" id="cloud-status-badge" onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    กำลังเชื่อมต่อ...
+                </button>
+                <button type="button" id="workspace-room-badge" onclick="openSyncModal()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 hover:bg-sky-500/30 transition-colors cursor-pointer shrink-0">
+                    ห้องซิงก์: MAIN
                 </button>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <input type="file" id="import-json-input" accept=".json" onchange="importTodayJson(event)" class="hidden">
-                <button type="button" onclick="openSyncModal()" title="ย้ายข้อมูลไปแท็บอื่น หรือสำรอง/นำเข้าข้อมูลวันนี้" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
-                    ซิงก์ / สำรองวันนี้
+                <button type="button" onclick="openSyncModal()" title="ตั้งค่าห้องซิงก์มือถือ / คัดลอกลิงก์เปิดบนมือถือ" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    ซิงก์มือถือ / สำรอง
                 </button>
                 <button type="button" onclick="openProductConfigModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -102,57 +167,75 @@
                 </button>
                 <button type="button" onclick="requestClearSession()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    ล้างวันนี้
+                    ล้างข้อมูล
+                </button>
+                <button type="button" onclick="logoutUser()" title="ออกจากระบบ" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    <span class="hidden sm:inline">ออกจากระบบ</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== SYNC / BACKUP MODAL ==================== -->
+    <!-- ==================== REAL-TIME SYNC & BACKUP MODAL ==================== -->
     <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
                 <div>
-                    <h3 class="text-base font-bold text-navy-900">ซิงก์ข้ามแท็บ & สำรองข้อมูลวันนี้</h3>
-                    <p class="text-xs text-slate-500">ใช้สำหรับย้ายเคสวันนี้ไปเปิดต่อในแท็บใหม่ (โดยเฉพาะเมื่อเปิดผ่าน Google Sites)</p>
+                    <h3 class="text-base font-bold text-navy-900">ซิงก์ข้อมูล Real-time (คอมพิวเตอร์ ↔ โทรศัพท์)</h3>
+                    <p class="text-xs text-slate-500">ใช้รหัสห้องซิงก์เดียวกันบนทุกเครื่องเพื่อให้ข้อมูลเด้งอัปเดตตรงกันทันที</p>
                 </div>
                 <button type="button" onclick="closeSyncModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
-            <div class="p-5 space-y-4">
-                <div id="sync-embed-notice" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 leading-relaxed">
-                    <strong>หมายเหตุ (โหมด Embed / Google Sites):</strong> Google Sites จะแยกพื้นที่เก็บข้อมูลของแต่ละแท็บออกจากกัน หากเปิดแท็บใหม่สามารถใช้ปุ่ม <strong>"คัดลอกโค้ดซิงก์"</strong> จากแท็บเดิมแล้วนำมา <strong>"วาง"</strong> ในช่องด้านล่างได้ทันที (หรือเปิดไฟล์ HTML โดยตรงบนเครื่องเพื่อให้ซิงก์อัตโนมัติ)
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <!-- Sync Room PIN -->
+                <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-sky-950 uppercase">1. รหัสห้องซิงก์ (Sync Room PIN)</span>
+                        <span id="modal-cloud-state" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">พร้อมใช้งาน</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        กรอกรหัสห้องเดียวกันทั้งในคอมและโทรศัพท์ (ค่าเริ่มต้นคือ <strong>MAIN</strong> หรือตั้งเป็นรหัสส่วนตัวของคุณเองเพื่อความเป็นส่วนตัว)
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="text" id="workspace-room-input" placeholder="เช่น MAIN หรือ TEAM01"
+                            class="flex-1 px-3 py-2 text-sm font-bold uppercase bg-white border border-sky-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
+                        <button type="button" onclick="changeWorkspaceRoom()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                            เชื่อมต่อห้องนี้
+                        </button>
+                    </div>
+                    <button type="button" onclick="copyMobileShareLink()" class="w-full py-2.5 px-3 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                        คัดลอกลิงก์เปิดบนโทรศัพท์ (เข้าห้องซิงก์อัตโนมัติ)
+                    </button>
                 </div>
 
-                <!-- 1-Click Code Sync -->
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-navy-900 uppercase">วิธีที่ 1: ย้ายข้อมูลด้วยโค้ด (เร็วที่สุด)</span>
-                        <button type="button" onclick="copySyncCode()" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer">
-                            คัดลอกโค้ดซิงก์วันนี้
-                        </button>
-                    </div>
-                    <div class="space-y-2">
-                        <textarea id="sync-code-input" rows="3" placeholder="วางโค้ดซิงก์ที่คัดลอกจากแท็บเดิมที่นี่..."
-                            class="w-full p-2.5 text-xs font-mono bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
-                        <button type="button" onclick="applySyncCode()" class="w-full py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition-colors cursor-pointer">
-                            นำเข้าข้อมูลจากโค้ดที่วาง
-                        </button>
-                    </div>
+                <!-- External Host Config (For GitHub Pages / Standalone HTML) -->
+                <div id="external-config-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2.5">
+                    <span class="text-xs font-bold text-amber-900 uppercase block">2. ตั้งค่าการเชื่อมต่อ Cloud (สำหรับเว็บที่อัปโหลดขึ้น GitHub Pages)</span>
+                    <p class="text-xs text-amber-800 leading-relaxed">
+                        หากเปิดไฟล์บน GitHub Pages ให้วางค่า Config ของระบบ Cloud ลงในช่องด้านล่าง 1 ครั้ง จากนั้นกดปุ่ม <strong>"คัดลอกลิงก์เปิดบนโทรศัพท์"</strong> ด้านบนเพื่อส่งเข้ามือถือได้เลย
+                    </p>
+                    <textarea id="custom-cloud-config-input" rows="3" placeholder='วาง JSON Config เช่น {"apiKey":"...","projectId":"..."}'
+                        class="w-full p-2.5 text-xs font-mono bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                    <button type="button" onclick="applyCustomFirebaseConfig()" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer">
+                        บันทึกการเชื่อมต่อ Cloud
+                    </button>
                 </div>
 
                 <!-- File Backup / Import -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                    <span class="text-xs font-bold text-navy-900 uppercase block">วิธีที่ 2: ไฟล์สำรองประจำวัน (.json)</span>
+                    <span class="text-xs font-bold text-navy-900 uppercase block">สำรอง / นำเข้าไฟล์ข้อมูล (.json)</span>
                     <div class="grid grid-cols-2 gap-2.5">
                         <button type="button" onclick="exportTodayJson()" class="py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            ดาวน์โหลดไฟล์วันนี้
+                            ดาวน์โหลดไฟล์สำรอง
                         </button>
                         <button type="button" onclick="triggerImportTodayJson()" class="py-2 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            นำเข้าไฟล์วันนี้
+                            นำเข้าไฟล์สำรอง
                         </button>
                     </div>
                 </div>
@@ -221,28 +304,30 @@
     <!-- ==================== MAIN APP LAYOUT (SIDEBAR + WORKSPACE) ==================== -->
     <div class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
 
-        <!-- LEFT SIDEBAR: TODAY'S CASE MANAGER (1-DAY ONLY) -->
+        <!-- LEFT SIDEBAR: PERSISTENT REAL-TIME CASE MANAGER -->
         <aside id="app-sidebar" class="hidden lg:flex w-full lg:w-72 xl:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200/90 flex-col shrink-0 lg:sticky lg:top-[42px] lg:h-[calc(100vh-42px)]">
             <div class="p-3.5 border-b border-slate-200/80 bg-slate-50/80 space-y-2.5 shrink-0">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        รายการเคสวันนี้
+                        รายการเคสทั้งหมด
                     </h2>
                     <span id="sidebar-case-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">0 เคส</span>
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-medium">ประจำวันที่:</span>
-                        <span id="sidebar-today-label" class="font-bold text-navy-900">-</span>
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <label for="sidebar-date-filter" class="text-slate-500 font-medium shrink-0">ช่วงวันที่:</label>
+                        <select id="sidebar-date-filter" onchange="onSidebarDateFilterChange(this.value)"
+                            class="font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 max-w-[175px]">
+                        </select>
                     </div>
                     <div id="sidebar-product-counts" class="flex flex-wrap gap-1 pt-1.5 border-t border-slate-100"></div>
                 </div>
 
                 <button type="button" onclick="createNewCase()" class="w-full py-2 px-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-                    เพิ่มเคสใหม่วันนี้
+                    เพิ่มเคสใหม่
                 </button>
 
                 <!-- Quick Search -->
@@ -279,7 +364,7 @@
                     </div>
                 </div>
 
-                <!-- 5 Real-time Income Cards + K3 Verification (Fixed Overflow) -->
+                <!-- 5 Real-time Income Cards + K3 Verification -->
                 <div class="flex flex-col xl:flex-row gap-2 items-stretch">
                     <div class="flex-1 flex flex-wrap gap-2">
                         <div id="card-sum-b14" class="flex-1 min-w-[125px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 flex flex-col justify-between">
@@ -304,7 +389,7 @@
                         </div>
                     </div>
 
-                    <!-- K3 Verification synced with App Income (Clean, Never Overflows) -->
+                    <!-- K3 Verification synced with App Income -->
                     <div class="xl:w-auto bg-brand-50/80 border border-brand-200 rounded-xl px-3 py-1.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shrink-0">
                         <div class="flex items-center gap-2 min-w-0">
                             <label for="input-k3" class="text-xs font-bold text-brand-900 whitespace-nowrap">รายได้ใบแอป (K3):</label>
@@ -1047,132 +1132,114 @@
                             </div>
                         </div>
 
-                        <div id="guarantor-slip-placeholder" class="bg-slate-200/50 rounded-2xl border-2 border-dashed border-slate-300 p-8 flex flex-col items-center justify-center text-center">
-                            <h3 class="text-sm font-bold text-slate-700">ยังไม่ได้เปิดใช้งาน "กรณีมีผู้ค้ำ"</h3>
-                            <p class="text-xs text-slate-500 mt-1 max-w-xs">ติ๊กเปิด "กรณีมีผู้ค้ำ (H17)" ด้านบน หรือในแท็บจดโน้ตเพื่อกรอกสลิปผู้ค้ำ</p>
+                        <!-- Placeholder when Guarantor is OFF -->
+                        <div id="guarantor-slip-placeholder" class="bg-slate-100/70 rounded-2xl border border-dashed border-slate-300 p-6 flex flex-col items-center justify-center text-center text-slate-400">
+                            <svg class="w-8 h-8 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <p class="text-xs font-semibold text-slate-500">ยังไม่ได้เปิดโหมดผู้ค้ำประกัน</p>
+                            <p class="text-[11px] mt-0.5">ติ๊ก "กรณีมีผู้ค้ำ (H17)" ด้านบนเพื่อคำนวณสลิปผู้ค้ำรวม 50%</p>
                         </div>
                     </div>
 
-                    <!-- Large Slip Summary Card -->
-                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <span class="text-xs font-bold text-emerald-800 uppercase">สรุปผลคำนวณสลิปเงินเดือน</span>
-                            <div class="flex flex-wrap items-baseline gap-4 mt-1">
-                                <div>
-                                    <span class="text-xs text-slate-600">ผู้กู้ (E21):</span>
-                                    <span id="slip-summary-e21" class="text-2xl font-bold text-emerald-700 font-display ml-1">0</span>
-                                    <span class="text-xs text-slate-500">บาท</span>
-                                </div>
-                                <div id="slip-summary-h23-wrap" class="hidden">
-                                    <span class="text-xs text-slate-600">รวมผู้ค้ำ 50% (H23):</span>
-                                    <span id="slip-summary-h23" class="text-2xl font-bold text-teal-700 font-display ml-1">0</span>
-                                    <span class="text-xs text-slate-500">บาท</span>
-                                </div>
+                    <!-- Slip Summary Footer Card -->
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div>
+                                <span class="text-xs text-slate-500 block">ผลลัพธ์สลิปผู้กู้ (E21)</span>
+                                <span class="text-xl font-bold text-emerald-700 font-display"><span id="slip-summary-e21">0</span> บาท</span>
+                            </div>
+                            <div id="slip-summary-h23-wrap" class="hidden pl-4 border-l border-slate-200">
+                                <span class="text-xs text-teal-600 block">รวมสลิปผู้กู้ + ผู้ค้ำ 50% (H23)</span>
+                                <span class="text-xl font-bold text-teal-800 font-display"><span id="slip-summary-h23">0</span> บาท</span>
                             </div>
                         </div>
-                        <div id="slip-summary-k3-status" class="text-right"></div>
+                        <div id="slip-summary-k3-status"></div>
                     </div>
                 </section>
 
-                <!-- ==================== TAB 4: REPORT & DAILY SUMMARY ==================== -->
+                <!-- ==================== TAB 4: SUMMARY REPORT & DAILY DASHBOARD ==================== -->
                 <section id="tab-report" class="tab-panel hidden space-y-5">
-
-                    <!-- Visual Summary Overview Grid -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                        <!-- Case Info & Income Table -->
-                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                            <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
-                                <h2 class="text-sm font-bold text-navy-900">ภาพรวมข้อมูลเคส & ตารางสรุปรายได้</h2>
-                                <span id="report-visual-doc-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600">-</span>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Visual Case Overview & Income Table -->
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 class="text-sm font-bold text-navy-900">สรุปข้อมูลเคสปัจจุบัน</h3>
+                                <span id="report-visual-doc-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-800">ครบ 0/0</span>
                             </div>
-                            <div class="p-5 space-y-4">
-                                <div id="report-visual-case-info" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200/80"></div>
-                                <div class="overflow-x-auto">
-                                    <table class="w-full text-sm text-left border-collapse">
-                                        <thead>
-                                            <tr class="border-b border-slate-200 text-xs text-slate-500">
-                                                <th class="py-2 font-semibold">วิธีคำนวณรายได้</th>
-                                                <th class="py-2 text-right font-semibold">ยอดคำนวณ (บาท)</th>
-                                                <th class="py-2 text-right font-semibold">เทียบ K3 (±1)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="report-visual-income-body" class="divide-y divide-slate-100"></tbody>
-                                    </table>
+                            <div id="report-visual-case-info" class="grid grid-cols-2 gap-3 text-xs"></div>
+                            <div class="overflow-x-auto pt-2 border-t border-slate-100">
+                                <table class="w-full text-xs text-left">
+                                    <thead>
+                                        <tr class="text-slate-400 border-b border-slate-100">
+                                            <th class="py-1.5 font-semibold">วิธีคำนวณรายได้</th>
+                                            <th class="py-1.5 font-semibold text-right">ยอดคำนวณ (บาท)</th>
+                                            <th class="py-1.5 font-semibold text-right">เทียบ K3</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-visual-income-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                            <div id="report-visual-slip-detail" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs space-y-1"></div>
+                        </div>
+
+                        <!-- Remarks & Vehicle Comparison Card -->
+                        <div class="space-y-4">
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                    <h3 class="text-sm font-bold text-navy-900">หมายเหตุทั้งหมดของเคสนี้</h3>
+                                    <span id="report-visual-remark-count" class="text-xs font-semibold text-slate-500">0 รายการ</span>
                                 </div>
-                                <div id="report-visual-slip-detail" class="hidden bg-emerald-50/50 border border-emerald-200/80 rounded-xl p-3.5 text-xs space-y-1.5"></div>
+                                <div id="report-visual-remarks" class="space-y-2"></div>
                             </div>
-                        </div>
 
-                        <!-- Dedicated Remarks Card -->
-                        <div class="lg:col-span-5 bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden flex flex-col">
-                            <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/70 flex items-center justify-between">
-                                <h2 class="text-sm font-bold text-amber-950 flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path></svg>
-                                    หมายเหตุทั้งหมดของเคส (Remarks)
-                                </h2>
-                                <span id="report-visual-remark-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 รายการ</span>
-                            </div>
-                            <div id="report-visual-remarks" class="p-5 space-y-3 text-sm flex-1">
-                                <p class="text-slate-400 italic text-xs">ไม่มีหมายเหตุ</p>
+                            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                                    <h3 class="text-sm font-bold text-navy-900">เปรียบเทียบ ใบขอโอนเงิน vs Rate Book</h3>
+                                    <span id="report-vehicle-match-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-500">รอข้อมูล</span>
+                                </div>
+                                <table class="w-full text-xs text-left">
+                                    <thead>
+                                        <tr class="text-slate-400 border-b border-slate-100">
+                                            <th class="py-1.5">รายการ</th>
+                                            <th class="py-1.5">ใบขอโอนเงิน</th>
+                                            <th class="py-1.5">Rate Book</th>
+                                            <th class="py-1.5 text-right">ผลตรวจ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="report-vehicle-compare-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Vehicle Comparison Card: ใบขอโอนเงิน vs Rate Book -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-                            <h2 class="text-sm font-bold text-navy-900">ตรวจสอบข้อมูลรถมอเตอร์ไซค์: ใบขอโอนเงิน (ข้อ 2) vs Rate Book (ข้อ 5)</h2>
-                            <span id="report-vehicle-match-badge" class="px-3 py-1 text-xs font-bold rounded-full">-</span>
-                        </div>
-                        <div class="p-5 overflow-x-auto">
-                            <table class="w-full text-sm text-left border-collapse">
-                                <thead>
-                                    <tr class="border-b border-slate-200 text-xs text-slate-500">
-                                        <th class="py-2 font-semibold">รายการ</th>
-                                        <th class="py-2 font-semibold">ใบขอโอนเงิน (ข้อ 2)</th>
-                                        <th class="py-2 font-semibold">Rate Book (ข้อ 5)</th>
-                                        <th class="py-2 text-right font-semibold">ผลการเทียบ</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="report-vehicle-compare-body" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Current Case Copyable Report -->
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                                <h2 class="text-sm font-bold text-navy-900">ข้อความสรุปเคสปัจจุบัน (พร้อมคัดลอก)</h2>
-                                <p class="text-xs text-slate-500">รวมผลคำนวณรายได้, ข้อมูลรถ, เอกสาร และหมายเหตุทั้งหมด</p>
-                            </div>
-                            <button type="button" onclick="copyCurrentCaseReport()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2"></path></svg>
+                    <!-- Copyable Current Case Text -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-navy-900">ข้อความสรุปเคสปัจจุบัน (พร้อมคัดลอก)</h3>
+                            <button type="button" onclick="copyCurrentCaseReport()" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2"></path></svg>
                                 คัดลอกสรุปเคสนี้
                             </button>
                         </div>
-                        <div class="p-5">
-                            <textarea id="report-case-text" readonly rows="10"
-                                class="w-full p-4 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none"></textarea>
-                        </div>
+                        <textarea id="report-case-text" readonly rows="8"
+                            class="w-full p-3.5 text-xs sm:text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none"></textarea>
                     </div>
 
-                    <!-- Daily Summary Report (1-Day Dashboard + Copyable Text) -->
+                    <!-- Daily / Filtered Summary Report (Real-Time Dashboard + Copyable Text) -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="px-5 py-4 border-b border-slate-100 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h2 class="text-base font-bold">สรุปรวมทุกเคสประจำวันนี้ (1-Day Summary Dashboard)</h2>
+                                <h2 class="text-base font-bold">สรุปรวมเคสทั้งหมด (Real-Time Summary Dashboard)</h2>
                                 <p id="daily-summary-subtitle" class="text-xs text-slate-300"></p>
                             </div>
                             <button type="button" onclick="copyDailySummaryReport()" class="px-4 py-2 text-sm font-semibold text-navy-900 bg-amber-400 hover:bg-amber-300 rounded-xl shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2"></path></svg>
-                                คัดลอกสรุปเคสทั้งหมดวันนี้
+                                คัดลอกสรุปเคสทั้งหมด
                             </button>
                         </div>
                         <div class="p-5 space-y-5">
                             <div id="daily-summary-kpis" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
                             <div class="space-y-2">
-                                <h3 class="text-xs font-bold text-slate-500 uppercase">รายละเอียดทุกเคสที่ทำวันนี้ (คลิกเพื่อสลับเคส)</h3>
+                                <h3 class="text-xs font-bold text-slate-500 uppercase">รายละเอียดทุกเคสที่บันทึกไว้ (คลิกเพื่อสลับเคส)</h3>
                                 <div id="daily-cases-detail-list" class="space-y-2.5"></div>
                             </div>
                             <div class="space-y-1.5">
@@ -1186,12 +1253,82 @@
             </main>
         </div>
     </div>
+    </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // =========================================================================
-        // 1-DAY AUTO-EXPIRE STORAGE & MASTER CATALOGS
+        // AUTHENTICATION CREDENTIALS & LOGIN GATE
         // =========================================================================
-        const DAILY_STORAGE_KEY = 'credit_analysis_daily_session_v1';
+        const AUTH_CREDENTIALS = {
+            username: 'chonlathan',
+            password: 'N@seast1'
+        };
+        let isAuthenticated = false;
+
+        function handleLogin(ev) {
+            if (ev) ev.preventDefault();
+            const userEl = document.getElementById('login-username');
+            const passEl = document.getElementById('login-password');
+            const errEl = document.getElementById('login-error');
+            const cardEl = document.getElementById('login-card');
+
+            const u = (userEl.value || '').trim();
+            const p = passEl.value || '';
+
+            if (u === AUTH_CREDENTIALS.username && p === AUTH_CREDENTIALS.password) {
+                isAuthenticated = true;
+                errEl.classList.add('hidden');
+                document.getElementById('login-screen').classList.add('hidden');
+                const shell = document.getElementById('app-shell');
+                shell.classList.remove('hidden');
+                shell.classList.add('flex');
+                initFirebaseAndSync();
+                showToast(`ยินดีต้อนรับคุณ ${u}`);
+            } else {
+                errEl.classList.remove('hidden');
+                cardEl.classList.remove('animate-shake');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-shake');
+                passEl.value = '';
+                passEl.focus();
+            }
+        }
+
+        function toggleLoginPasswordVisibility() {
+            const passEl = document.getElementById('login-password');
+            const iconEl = document.getElementById('login-eye-icon');
+            if (passEl.type === 'password') {
+                passEl.type = 'text';
+                iconEl.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>`;
+            } else {
+                passEl.type = 'password';
+                iconEl.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>`;
+            }
+        }
+
+        function logoutUser() {
+            isAuthenticated = false;
+            if (unsubscribeCases) { unsubscribeCases(); unsubscribeCases = null; }
+            if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').classList.add('hidden');
+            const shell = document.getElementById('app-shell');
+            shell.classList.add('hidden');
+            shell.classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-username').focus();
+        }
+
+        // =========================================================================
+        // REAL-TIME CLOUD SYNC & MASTER CATALOGS
+        // =========================================================================
+        const CUSTOM_FIREBASE_CONFIG = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'calcu-income-app';
         const OTHER_OPTION = 'อื่นๆ (ระบุ)';
 
         const MOTORCYCLE_CATALOG = {
@@ -1290,25 +1427,36 @@
             EMP_STATUS_OTHER_LABEL
         ];
 
-        let products = [
+        const DEFAULT_PRODUCTS = [
             { id: 'p20_buy', name: 'Product 20 ซื้อขาย', shortName: 'P20 ซื้อขาย', requiredDocs: [1, 2, 3, 4, 5, 6, 8, 9] },
             { id: 'p65_pawn', name: 'Product 65 จำนำ', shortName: 'P65 จำนำ', requiredDocs: [1, 2, 3, 5, 6, 8] },
             { id: 'p65_refi', name: 'Product 65 รีไฟแนนซ์', shortName: 'P65 รีไฟแนนซ์', requiredDocs: [1, 2, 3, 5, 6, 7, 8] }
         ];
 
+        let products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
         let cases = [];
         let activeCaseId = null;
-        let selectedDate = getTodayISO();
+        let dateFilterMode = 'TODAY'; // 'TODAY' | 'ALL' | 'YYYY-MM-DD'
         let pendingConfirmCallback = null;
-        let lastSyncedAt = 0;
-        let storageAvailable = false;
-        let isIsolatedEmbed = false;
-        let syncChannel = null;
         let sidebarSearchQuery = '';
         let sidebarProductFilter = 'ALL';
 
+        // Cloud Real-Time State
+        let fbApp = null;
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+        let currentWorkspaceId = 'MAIN';
+        let runtimeCustomConfig = CUSTOM_FIREBASE_CONFIG;
+        let unsubscribeCases = null;
+        let unsubscribeSettings = null;
+        let hasLoadedInitialSnapshot = false;
+        let isApplyingRemoteSnapshot = false;
+        const deviceSessionId = 'dev_' + Math.random().toString(36).slice(2, 10);
+        const saveTimers = {};
+
         // =========================================================================
-        // DATE & STORAGE HELPERS (1-DAY + REAL-TIME CROSS-TAB SYNC)
+        // DATE & URL HASH HELPERS
         // =========================================================================
         function getTodayISO() {
             const d = new Date();
@@ -1316,49 +1464,6 @@
             const m = String(d.getMonth() + 1).padStart(2, '0');
             const day = String(d.getDate()).padStart(2, '0');
             return `${y}-${m}-${day}`;
-        }
-
-        function detectIsolatedEmbed() {
-            try {
-                const inIframe = window.self !== window.top;
-                const host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
-                if (host.includes('googleusercontent.com') || host.includes('gstatic.com')) return true;
-                if (inIframe && (!host || host === 'null')) return true;
-                return false;
-            } catch (e) {
-                return true;
-            }
-        }
-
-        function testStorageAvailability() {
-            try {
-                const testKey = '__credit_app_storage_test__';
-                localStorage.setItem(testKey, '1');
-                localStorage.removeItem(testKey);
-                return true;
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function updateStorageStatusUI() {
-            const badge = document.getElementById('storage-status-badge');
-            const notice = document.getElementById('sync-embed-notice');
-            if (!badge) return;
-            badge.classList.remove('hidden');
-            if (isIsolatedEmbed) {
-                badge.textContent = '⚠ โหมด Embed: คลิกเพื่อซิงก์ข้ามแท็บ';
-                badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0';
-                if (notice) notice.classList.remove('hidden');
-            } else if (storageAvailable) {
-                badge.textContent = '✓ ซิงก์ข้ามแท็บอัตโนมัติ';
-                badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors cursor-pointer shrink-0';
-                if (notice) notice.classList.add('hidden');
-            } else {
-                badge.textContent = '⚠ พื้นที่จำข้อมูลถูกบล็อก (คลิกสำรอง/นำเข้า)';
-                badge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-colors cursor-pointer shrink-0';
-                if (notice) notice.classList.remove('hidden');
-            }
         }
 
         function formatThaiDate(isoStr) {
@@ -1370,153 +1475,6 @@
             const m = months[Number(parts[1]) - 1] || parts[1];
             const d = Number(parts[2]);
             return `${d} ${m} ${y}`;
-        }
-
-        function saveTodayToStorage() {
-            const nowTs = Date.now();
-            lastSyncedAt = nowTs;
-            const payload = {
-                savedDate: getTodayISO(),
-                updatedAt: nowTs,
-                products,
-                cases,
-                activeCaseId
-            };
-            try {
-                localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(payload));
-                storageAvailable = true;
-            } catch (e) {
-                storageAvailable = false;
-                updateStorageStatusUI();
-            }
-            try {
-                if (syncChannel) {
-                    syncChannel.postMessage({ type: 'SYNC_UPDATE', updatedAt: nowTs, payload });
-                }
-            } catch (_) {}
-        }
-
-        function loadTodayFromStorage() {
-            try {
-                const raw = localStorage.getItem(DAILY_STORAGE_KEY);
-                if (!raw) return false;
-                const parsed = JSON.parse(raw);
-                const today = getTodayISO();
-                if (!parsed || parsed.savedDate !== today) {
-                    localStorage.removeItem(DAILY_STORAGE_KEY);
-                    return false;
-                }
-                if (Array.isArray(parsed.products) && parsed.products.length > 0) {
-                    products = parsed.products;
-                }
-                if (Array.isArray(parsed.cases) && parsed.cases.length > 0) {
-                    cases = parsed.cases.filter(c => c.date === today);
-                    activeCaseId = cases.some(c => c.id === parsed.activeCaseId) ? parsed.activeCaseId : (cases[0] ? cases[0].id : null);
-                    lastSyncedAt = parsed.updatedAt || Date.now();
-                    return cases.length > 0;
-                }
-            } catch (e) {
-                try { localStorage.removeItem(DAILY_STORAGE_KEY); } catch (_) {}
-            }
-            return false;
-        }
-
-        function applyIncomingPayload(parsed, showNotice = false) {
-            const today = getTodayISO();
-            if (!parsed || parsed.savedDate !== today) return false;
-            const incomingTs = parsed.updatedAt || 0;
-            if (incomingTs <= lastSyncedAt) return false;
-
-            if (Array.isArray(parsed.products) && parsed.products.length > 0) {
-                products = parsed.products;
-            }
-            if (Array.isArray(parsed.cases) && parsed.cases.length > 0) {
-                cases = parsed.cases.filter(c => c.date === today);
-                if (!cases.some(c => c.id === activeCaseId)) {
-                    activeCaseId = cases.some(c => c.id === parsed.activeCaseId) ? parsed.activeCaseId : (cases[0] ? cases[0].id : null);
-                }
-                lastSyncedAt = incomingTs;
-                renderProductPills();
-                loadCaseIntoUI(getActiveCase());
-                renderSidebar();
-                if (showNotice) showToast('ซิงก์ข้อมูลล่าสุดจากแท็บอื่นแล้ว');
-                return true;
-            }
-            return false;
-        }
-
-        function syncFromStorageIfNewer(showNotice = false) {
-            if (!storageAvailable) return;
-            try {
-                const raw = localStorage.getItem(DAILY_STORAGE_KEY);
-                if (!raw) return;
-                applyIncomingPayload(JSON.parse(raw), showNotice);
-            } catch (_) {}
-        }
-
-        function setupCrossTabSync() {
-            window.addEventListener('storage', function(e) {
-                if (e.key === DAILY_STORAGE_KEY) {
-                    syncFromStorageIfNewer(true);
-                }
-            });
-            document.addEventListener('visibilitychange', function() {
-                if (!document.hidden) {
-                    checkDayRollover();
-                    syncFromStorageIfNewer(false);
-                }
-            });
-            window.addEventListener('focus', function() {
-                checkDayRollover();
-                syncFromStorageIfNewer(false);
-            });
-            try {
-                if (typeof BroadcastChannel !== 'undefined') {
-                    syncChannel = new BroadcastChannel('credit_analysis_daily_sync_v1');
-                    syncChannel.onmessage = function(ev) {
-                        if (!ev.data) return;
-                        if (ev.data.type === 'SYNC_UPDATE' && ev.data.payload) {
-                            applyIncomingPayload(ev.data.payload, true);
-                        } else if (ev.data.type === 'REQUEST_LATEST' && cases.length > 0) {
-                            syncChannel.postMessage({
-                                type: 'SYNC_UPDATE',
-                                updatedAt: lastSyncedAt,
-                                payload: { savedDate: getTodayISO(), updatedAt: lastSyncedAt, products, cases, activeCaseId }
-                            });
-                        }
-                    };
-                    syncChannel.postMessage({ type: 'REQUEST_LATEST' });
-                }
-            } catch (_) {
-                syncChannel = null;
-            }
-            setInterval(checkDayRollover, 60000);
-        }
-
-        function checkDayRollover() {
-            const today = getTodayISO();
-            if (today !== selectedDate) {
-                selectedDate = today;
-                try { localStorage.removeItem(DAILY_STORAGE_KEY); } catch (_) {}
-                cases = [createCaseObject(selectedDate, 'p20_buy')];
-                activeCaseId = cases[0].id;
-                document.getElementById('sidebar-today-label').textContent = formatThaiDate(selectedDate);
-                document.getElementById('note-today-display').textContent = formatThaiDate(selectedDate);
-                saveTodayToStorage();
-                renderProductPills();
-                loadCaseIntoUI(cases[0]);
-                renderSidebar();
-                showToast('ขึ้นวันใหม่แล้ว — ล้างข้อมูลวันก่อนหน้าอัตโนมัติ');
-            }
-        }
-
-        function openSyncModal() {
-            document.getElementById('sync-code-input').value = '';
-            document.getElementById('sync-modal').classList.remove('hidden');
-        }
-
-        function closeSyncModal() {
-            document.getElementById('sync-modal').classList.add('hidden');
         }
 
         function encodeUtf8Base64(str) {
@@ -1533,326 +1491,630 @@
             return new TextDecoder().decode(bytes);
         }
 
-        function copySyncCode() {
-            const payload = {
-                savedDate: getTodayISO(),
-                updatedAt: Date.now(),
-                products,
-                cases,
-                activeCaseId
-            };
+        function parseUrlHashParams() {
             try {
-                const code = 'SYNC1D:' + encodeUtf8Base64(JSON.stringify(payload));
-                copyTextToClipboard(code, 'คัดลอกโค้ดซิงก์วันนี้แล้ว นำไปวางในแท็บใหม่ได้เลย');
-            } catch (e) {
-                showToast('ไม่สามารถสร้างโค้ดซิงก์ได้ กรุณาใช้ปุ่มดาวน์โหลดไฟล์แทน');
+                const hash = (window.location.hash || '').replace(/^#/, '');
+                if (!hash) return;
+                const params = new URLSearchParams(hash);
+                const room = params.get('room');
+                if (room && room.trim()) {
+                    currentWorkspaceId = sanitizeRoomId(room);
+                }
+                const cfgB64 = params.get('cfg');
+                if (cfgB64) {
+                    const parsedCfg = JSON.parse(decodeUtf8Base64(cfgB64));
+                    if (parsedCfg && parsedCfg.apiKey && parsedCfg.projectId) {
+                        runtimeCustomConfig = parsedCfg;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function sanitizeRoomId(raw) {
+            const cleaned = String(raw || 'MAIN').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            return cleaned || 'MAIN';
+        }
+
+        function getEffectiveFirebaseConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                } catch (_) {}
+            }
+            return runtimeCustomConfig;
+        }
+
+        function updateCloudStatus(state, label) {
+            const badge = document.getElementById('cloud-status-badge');
+            const modalState = document.getElementById('modal-cloud-state');
+            const roomBadge = document.getElementById('workspace-room-badge');
+            if (roomBadge) roomBadge.textContent = `ห้องซิงก์: ${currentWorkspaceId}`;
+
+            if (badge) {
+                if (state === 'online') {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> ${escapeHtml(label)}`;
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition-colors cursor-pointer shrink-0';
+                } else if (state === 'connecting') {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> ${escapeHtml(label)}`;
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors cursor-pointer shrink-0';
+                } else {
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span> ${escapeHtml(label)}`;
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition-colors cursor-pointer shrink-0';
+                }
+            }
+            if (modalState) {
+                modalState.textContent = label;
+                modalState.className = state === 'online'
+                    ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                    : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
             }
         }
 
-        function applySyncCode() {
-            const rawInput = (document.getElementById('sync-code-input').value || '').trim();
-            if (!rawInput) {
-                showToast('กรุณาวางโค้ดซิงก์ก่อนกดนำเข้า');
+        // =========================================================================
+        // FIRESTORE REAL-TIME ENGINE (RULES 1, 2, 3 STRICTLY ENFORCED)
+        // =========================================================================
+        async function initFirebaseAndSync() {
+            const cfg = getEffectiveFirebaseConfig();
+            const extBox = document.getElementById('external-config-box');
+            if (typeof __firebase_config === 'undefined' && extBox) {
+                extBox.classList.remove('hidden');
+            }
+
+            if (!cfg) {
+                updateCloudStatus('offline_setup', 'คลิกตั้งค่าซิงก์มือถือ');
+                ensureDefaultInMemoryCase();
                 return;
             }
+
             try {
-                const b64 = rawInput.startsWith('SYNC1D:') ? rawInput.slice(7) : rawInput;
-                const parsed = JSON.parse(decodeUtf8Base64(b64));
-                const today = getTodayISO();
-                if (!parsed || parsed.savedDate !== today) {
-                    showToast('นำเข้าได้เฉพาะข้อมูลของวันนี้เท่านั้น');
-                    return;
+                updateCloudStatus('connecting', 'กำลังเชื่อมต่อ Cloud...');
+                if (!fbApp) {
+                    fbApp = initializeApp(cfg);
+                    fbAuth = getAuth(fbApp);
+                    fbDb = getFirestore(fbApp);
                 }
-                if (!Array.isArray(parsed.cases) || parsed.cases.length === 0) {
-                    showToast('ไม่พบรายการเคสในโค้ดนี้');
-                    return;
+
+                // RULE 3: Authenticate FIRST before any Firestore operations
+                if (!fbAuth.currentUser) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(fbAuth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(fbAuth);
+                    }
                 }
-                if (Array.isArray(parsed.products) && parsed.products.length > 0) {
-                    products = parsed.products;
+                currentUser = fbAuth.currentUser;
+                if (!currentUser) {
+                    throw new Error('ไม่สามารถยืนยันตัวตนได้');
                 }
-                cases = parsed.cases.filter(c => c.date === today);
-                activeCaseId = cases.some(c => c.id === parsed.activeCaseId) ? parsed.activeCaseId : cases[0].id;
-                saveTodayToStorage();
-                renderProductPills();
-                loadCaseIntoUI(getActiveCase());
-                renderSidebar();
-                closeSyncModal();
-                showToast(`ซิงก์ข้อมูลวันนี้เรียบร้อย (${cases.length} เคส)`);
-            } catch (e) {
-                showToast('โค้ดซิงก์ไม่ถูกต้อง กรุณาคัดลอกใหม่อีกครั้ง');
+
+                attachFirestoreListeners();
+            } catch (err) {
+                console.error('Cloud connection error:', err);
+                updateCloudStatus('error', 'เชื่อมต่อ Cloud ไม่สำเร็จ');
+                ensureDefaultInMemoryCase();
             }
         }
 
-        function exportTodayJson() {
-            const payload = {
-                savedDate: getTodayISO(),
-                updatedAt: Date.now(),
-                products,
-                cases,
-                activeCaseId
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `เคสวิเคราะห์สินเชื่อ_${getTodayISO()}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('ดาวน์โหลดไฟล์สำรองข้อมูลวันนี้แล้ว');
-        }
+        function attachFirestoreListeners() {
+            if (!currentUser || !fbDb) return;
 
-        function triggerImportTodayJson() {
-            const input = document.getElementById('import-json-input');
-            input.value = '';
-            input.click();
-        }
+            if (unsubscribeCases) { unsubscribeCases(); unsubscribeCases = null; }
+            if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+            hasLoadedInitialSnapshot = false;
 
-        function importTodayJson(ev) {
-            const file = ev.target.files && ev.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const today = getTodayISO();
-                    if (!parsed || parsed.savedDate !== today) {
-                        showToast('นำเข้าได้เฉพาะไฟล์ข้อมูลของวันนี้เท่านั้น');
-                        return;
+            const casesColRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'credit_cases');
+            const settingsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'credit_settings', `ws_${currentWorkspaceId}`);
+
+            unsubscribeSettings = onSnapshot(
+                settingsDocRef,
+                (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (Array.isArray(data.products) && data.products.length > 0 && data.updatedBy !== deviceSessionId) {
+                            products = data.products;
+                            renderProductPills();
+                            refreshActiveCaseUI();
+                            renderSidebar();
+                        }
                     }
-                    if (!Array.isArray(parsed.cases) || parsed.cases.length === 0) {
-                        showToast('ไม่พบรายการเคสในไฟล์นี้');
-                        return;
-                    }
-                    if (Array.isArray(parsed.products) && parsed.products.length > 0) {
-                        products = parsed.products;
-                    }
-                    cases = parsed.cases.filter(c => c.date === today);
-                    activeCaseId = cases.some(c => c.id === parsed.activeCaseId) ? parsed.activeCaseId : cases[0].id;
-                    saveTodayToStorage();
-                    renderProductPills();
-                    loadCaseIntoUI(getActiveCase());
-                    renderSidebar();
-                    closeSyncModal();
-                    showToast(`นำเข้าข้อมูลวันนี้เรียบร้อย (${cases.length} เคส)`);
-                } catch (_) {
-                    showToast('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่สำรองจากระบบนี้');
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function createEmptyRows() {
-            return DEFAULT_MONTHS.map(m => ({ month: m, mid: '', end: '', sal: '', o50: '', o100: '' }));
-        }
-
-        function createCaseObject(dateStr, productId = 'p20_buy') {
-            const prod = products.find(p => p.id === productId) || products[0];
-            return {
-                id: 'case_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                date: dateStr || getTodayISO(),
-                productId: prod.id,
-                requiredDocs: [...prod.requiredDocs],
-                note: {
-                    doc1: {
-                        has: false, isExistingCustomer: false,
-                        borrowerName: '', empStatus: '', empStatusOther: '', position: '', appIncome: '',
-                        hasGuarantor: false, gName: '', gEmpStatus: '', gEmpStatusOther: '', gPosition: '', gIncome: ''
-                    },
-                    doc2: { has: false, brand: '', brandOther: '', model: '', modelOther: '', year: '', yearOther: '', price: '' },
-                    doc3: { has: false, remark: '' },
-                    doc4: { has: false, remark: '' },
-                    doc5: { has: false, brand: '', brandOther: '', model: '', modelOther: '', year: '', yearOther: '', price: '' },
-                    doc6: { has: false, remark: '' },
-                    doc7: { has: false, remark: '' },
-                    doc8: { hasCarPhoto: false, hasChassisPhoto: false, remark: '' },
-                    doc9: { has: false, remark: '' },
-                    extraNote: ''
                 },
-                calc: {
-                    paymentMode: 1,
-                    hasGuarantor: false,
-                    ncb: false,
-                    outlier: false,
-                    k3: '',
-                    bRows: createEmptyRows(),
-                    gRows: createEmptyRows(),
-                    bSlip: { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' },
-                    gSlip: { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' }
+                (error) => {
+                    console.error('Settings listener error:', error);
+                }
+            );
+
+            unsubscribeCases = onSnapshot(
+                casesColRef,
+                (snapshot) => {
+                    updateCloudStatus('online', 'ซิงก์ Real-time ออนไลน์');
+
+                    const workspaceCases = [];
+                    let remoteTriggeredUpdate = false;
+
+                    snapshot.docChanges().forEach((change) => {
+                        const d = change.doc.data();
+                        if (d && d.workspaceId === currentWorkspaceId && d.updatedBy && d.updatedBy !== deviceSessionId) {
+                            remoteTriggeredUpdate = true;
+                        }
+                    });
+
+                    snapshot.forEach((docSnap) => {
+                        const d = docSnap.data();
+                        if (d && d.workspaceId === currentWorkspaceId && d.payload) {
+                            workspaceCases.push(d.payload);
+                        }
+                    });
+
+                    workspaceCases.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+                    if (!hasLoadedInitialSnapshot) {
+                        hasLoadedInitialSnapshot = true;
+                        if (workspaceCases.length === 0) {
+                            const sampleCase = createSampleDefaultCase();
+                            cases = [sampleCase];
+                            activeCaseId = sampleCase.id;
+                            saveCaseToCloud(sampleCase, true);
+                        } else {
+                            cases = workspaceCases;
+                            if (!cases.some(c => c.id === activeCaseId)) {
+                                activeCaseId = cases[0].id;
+                            }
+                        }
+                        renderProductPills();
+                        loadCaseIntoUI(getActiveCase(), false);
+                        renderSidebar();
+                        return;
+                    }
+
+                    if (workspaceCases.length === 0) {
+                        const fresh = createCaseObject(getTodayISO(), 'p20_buy');
+                        cases = [fresh];
+                        activeCaseId = fresh.id;
+                        saveCaseToCloud(fresh, true);
+                    } else {
+                        cases = workspaceCases;
+                        if (!cases.some(c => c.id === activeCaseId)) {
+                            activeCaseId = cases[0].id;
+                        }
+                    }
+
+                    isApplyingRemoteSnapshot = true;
+                    try {
+                        renderProductPills();
+                        loadCaseIntoUI(getActiveCase(), true);
+                        renderSidebar();
+                    } finally {
+                        isApplyingRemoteSnapshot = false;
+                    }
+
+                    if (remoteTriggeredUpdate) {
+                        showToast('อัปเดตข้อมูลล่าสุดแบบ Real-time แล้ว');
+                    }
+                },
+                (error) => {
+                    console.error('Cases listener error:', error);
+                    updateCloudStatus('error', 'ซิงก์ขัดข้อง (ตรวจสอบสิทธิ์)');
+                }
+            );
+        }
+
+        function saveCaseToCloud(caseObj, immediate = false) {
+            if (!caseObj || isApplyingRemoteSnapshot) return;
+            caseObj.updatedAt = Date.now();
+
+            const executeWrite = async () => {
+                if (!currentUser || !fbDb) return;
+                try {
+                    const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'credit_cases', caseObj.id);
+                    await setDoc(docRef, {
+                        workspaceId: currentWorkspaceId,
+                        updatedAt: caseObj.updatedAt,
+                        updatedBy: deviceSessionId,
+                        payload: JSON.parse(JSON.stringify(caseObj))
+                    });
+                } catch (err) {
+                    console.error('Save case error:', err);
                 }
             };
+
+            if (saveTimers[caseObj.id]) {
+                clearTimeout(saveTimers[caseObj.id]);
+            }
+            if (immediate) {
+                executeWrite();
+            } else {
+                saveTimers[caseObj.id] = setTimeout(executeWrite, 350);
+            }
         }
 
-        function getActiveCase() {
-            return cases.find(c => c.id === activeCaseId) || null;
+        async function deleteCaseFromCloud(caseId) {
+            if (!currentUser || !fbDb) return;
+            try {
+                const docRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'credit_cases', caseId);
+                await deleteDoc(docRef);
+            } catch (err) {
+                console.error('Delete case error:', err);
+            }
+        }
+
+        async function saveProductsToCloud() {
+            if (!currentUser || !fbDb) return;
+            try {
+                const settingsDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'credit_settings', `ws_${currentWorkspaceId}`);
+                await setDoc(settingsDocRef, {
+                    workspaceId: currentWorkspaceId,
+                    updatedAt: Date.now(),
+                    updatedBy: deviceSessionId,
+                    products: JSON.parse(JSON.stringify(products))
+                });
+            } catch (err) {
+                console.error('Save products error:', err);
+            }
+        }
+
+        function createSampleDefaultCase() {
+            const today = getTodayISO();
+            const firstCase = createCaseObject(today, 'p20_buy');
+            firstCase.calc.k3 = '15737';
+            firstCase.note.doc1.appIncome = '15737';
+            firstCase.calc.bSlip = { date: today, base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
+            return firstCase;
+        }
+
+        function ensureDefaultInMemoryCase() {
+            if (cases.length === 0) {
+                const sample = createSampleDefaultCase();
+                cases = [sample];
+                activeCaseId = sample.id;
+            }
+            renderProductPills();
+            loadCaseIntoUI(getActiveCase(), false);
+            renderSidebar();
         }
 
         // =========================================================================
-        // INITIALIZATION & DOM BUILDERS
+        // CASE MANAGEMENT (CREATE / SELECT / DELETE / CLEAR / LOAD INTO UI)
         // =========================================================================
-        window.onload = function() {
-            selectedDate = getTodayISO();
-            isIsolatedEmbed = detectIsolatedEmbed();
-            storageAvailable = testStorageAvailability();
-            updateStorageStatusUI();
-            setupCrossTabSync();
-            document.getElementById('sidebar-today-label').textContent = formatThaiDate(selectedDate);
-            document.getElementById('note-today-display').textContent = formatThaiDate(selectedDate);
-            buildStatementTablesDOM();
-            populateEmpStatusSelects();
-            populateMotorcycleBaseDropdowns();
+        function createNewCase() {
+            const currentProdId = getActiveCase() ? getActiveCase().productId : 'p20_buy';
+            const newC = createCaseObject(getTodayISO(), currentProdId);
+            cases.unshift(newC);
+            activeCaseId = newC.id;
+            saveCaseToCloud(newC, true);
+            renderProductPills();
+            loadCaseIntoUI(newC, false);
+            renderSidebar();
+            showToast('สร้างเคสใหม่เรียบร้อย');
+        }
 
-            const pillGroup = document.getElementById('product-pill-group');
-            pillGroup.addEventListener('click', function(e) {
-                const btn = e.target.closest('button[data-product-id]');
-                if (!btn) return;
-                selectProductForActiveCase(btn.getAttribute('data-product-id'));
+        function selectCase(caseId) {
+            if (!cases.some(c => c.id === caseId)) return;
+            activeCaseId = caseId;
+            renderProductPills();
+            loadCaseIntoUI(getActiveCase(), false);
+            renderSidebar();
+        }
+
+        function openConfirmModal(title, desc, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.onclick = function() {
+                closeConfirmModal();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function requestDeleteCase(caseId, ev) {
+            if (ev) ev.stopPropagation();
+            const target = cases.find(c => c.id === caseId);
+            if (!target) return;
+            const name = target.note.doc1.borrowerName.trim() || 'เคสใหม่ (ยังไม่ระบุชื่อ)';
+            openConfirmModal(
+                'ยืนยันการลบเคสนี้?',
+                `ต้องการลบเคส "${name}" ออกจากระบบใช่หรือไม่`,
+                () => {
+                    cases = cases.filter(c => c.id !== caseId);
+                    deleteCaseFromCloud(caseId);
+                    if (cases.length === 0) {
+                        const fresh = createCaseObject(getTodayISO(), 'p20_buy');
+                        cases = [fresh];
+                        activeCaseId = fresh.id;
+                        saveCaseToCloud(fresh, true);
+                    } else if (activeCaseId === caseId) {
+                        activeCaseId = cases[0].id;
+                    }
+                    renderProductPills();
+                    loadCaseIntoUI(getActiveCase(), false);
+                    renderSidebar();
+                    showToast('ลบเคสเรียบร้อยแล้ว');
+                }
+            );
+        }
+
+        function requestClearSession() {
+            openConfirmModal(
+                'ล้างข้อมูลเคสทั้งหมด?',
+                'เคสทั้งหมดในห้องซิงก์นี้จะถูกลบออกและเริ่มต้นใหม่',
+                () => {
+                    const oldIds = cases.map(c => c.id);
+                    oldIds.forEach(id => deleteCaseFromCloud(id));
+                    const fresh = createCaseObject(getTodayISO(), 'p20_buy');
+                    cases = [fresh];
+                    activeCaseId = fresh.id;
+                    saveCaseToCloud(fresh, true);
+                    renderProductPills();
+                    loadCaseIntoUI(fresh, false);
+                    renderSidebar();
+                    showToast('ล้างข้อมูลทั้งหมดเรียบร้อย');
+                }
+            );
+        }
+
+        function loadCaseIntoUI(c, preserveFocus = false) {
+            if (!c) return;
+            const activeEl = preserveFocus ? document.activeElement : null;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (preserveFocus && el === activeEl) return;
+                el.value = val ?? '';
+            };
+            const setChk = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.checked = !!val;
+            };
+
+            const n = c.note;
+            const cl = c.calc;
+
+            // Doc 1
+            setChk('doc1-has', n.doc1.has);
+            setVal('doc1-borrowerName', n.doc1.borrowerName);
+            setVal('doc1-empStatus', n.doc1.empStatus);
+            setVal('doc1-empStatusOther', n.doc1.empStatusOther);
+            setVal('doc1-position', n.doc1.position);
+            setVal('doc1-appIncome', n.doc1.appIncome);
+            setChk('doc1-hasGuarantor', n.doc1.hasGuarantor);
+            setVal('doc1-gName', n.doc1.gName);
+            setVal('doc1-gEmpStatus', n.doc1.gEmpStatus);
+            setVal('doc1-gEmpStatusOther', n.doc1.gEmpStatusOther);
+            setVal('doc1-gPosition', n.doc1.gPosition);
+            setVal('doc1-gIncome', n.doc1.gIncome);
+
+            // Doc 2 & Doc 5 (Vehicles)
+            ['doc2', 'doc5'].forEach(docKey => {
+                setChk(`${docKey}-has`, n[docKey].has);
+                setVal(`${docKey}-brand`, n[docKey].brand);
+                setVal(`${docKey}-brandOther`, n[docKey].brandOther);
+                populateMotorcycleModelDropdown(docKey, n[docKey].brand, n[docKey].model);
+                if (!(preserveFocus && document.getElementById(`${docKey}-model`) === activeEl)) {
+                    document.getElementById(`${docKey}-model`).value = n[docKey].model || '';
+                }
+                setVal(`${docKey}-modelOther`, n[docKey].modelOther);
+                setVal(`${docKey}-year`, n[docKey].year);
+                setVal(`${docKey}-yearOther`, n[docKey].yearOther);
+                setVal(`${docKey}-price`, n[docKey].price);
             });
 
-            const loaded = loadTodayFromStorage();
-            if (!loaded) {
-                const firstCase = createCaseObject(selectedDate, 'p20_buy');
-                firstCase.calc.k3 = '15737';
-                firstCase.note.doc1.appIncome = '15737';
-                firstCase.calc.bSlip = { date: selectedDate, base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
-                cases.push(firstCase);
-                activeCaseId = firstCase.id;
-                saveTodayToStorage();
+            // Docs 3, 4, 6, 7, 9
+            [3, 4, 6, 7, 9].forEach(num => {
+                setChk(`doc${num}-has`, n[`doc${num}`].has);
+                setVal(`doc${num}-remark`, n[`doc${num}`].remark);
+            });
+
+            // Doc 8
+            setChk('doc8-hasCarPhoto', n.doc8.hasCarPhoto);
+            setChk('doc8-hasChassisPhoto', n.doc8.hasChassisPhoto);
+            setVal('doc8-remark', n.doc8.remark);
+
+            // Extra Note & Header K3
+            setVal('note-extraNote', n.extraNote);
+            setVal('input-k3', cl.k3);
+
+            // Calc Toggles
+            setChk('toggle-guarantor', cl.hasGuarantor);
+            setChk('toggle-guarantor-slip', cl.hasGuarantor);
+            setChk('toggle-ncb', cl.ncb);
+            setChk('toggle-outlier', cl.outlier);
+
+            // Statement Rows
+            for (let i = 0; i < 6; i++) {
+                const br = cl.bRows[i] || { month: DEFAULT_MONTHS[i], mid: '', end: '', sal: '', o50: '', o100: '' };
+                const gr = cl.gRows[i] || { month: DEFAULT_MONTHS[i], mid: '', end: '', sal: '', o50: '', o100: '' };
+                ['month', 'mid', 'end', 'sal', 'o50', 'o100'].forEach(f => {
+                    setVal(`b-${f}-${i}`, br[f]);
+                    setVal(`g-${f}-${i}`, gr[f]);
+                });
             }
 
+            // Salary Slips
+            ['date', 'base', 'total', 'net', 'exp', 'o50', 'o100', 'bonus'].forEach(f => {
+                setVal(`slip-b-${f}`, cl.bSlip[f]);
+                setVal(`slip-g-${f}`, cl.gSlip[f]);
+            });
+            setChk('slip-b-hasBonus', cl.bSlip.hasBonus);
+            setChk('slip-g-hasBonus', cl.gSlip.hasBonus);
+
+            refreshActiveCaseUI();
+        }
+
+        // =========================================================================
+        // PRODUCT PILLS, PRODUCT CONFIG MODAL & NOTE FIELD HANDLERS
+        // =========================================================================
+        function renderProductPills() {
+            const container = document.getElementById('product-pill-group');
+            if (!container) return;
+            const activeCase = getActiveCase();
+            const currentProdId = activeCase ? activeCase.productId : 'p20_buy';
+
+            container.innerHTML = products.map(p => {
+                const isSelected = p.id === currentProdId;
+                return `
+                    <button type="button" data-product-id="${escapeHtml(p.id)}"
+                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${isSelected
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                        ${escapeHtml(p.name)}
+                    </button>`;
+            }).join('');
+        }
+
+        function selectProductForActiveCase(productId) {
+            const c = getActiveCase();
+            if (!c) return;
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+            c.productId = prod.id;
+            c.requiredDocs = [...prod.requiredDocs];
+            saveCaseToCloud(c, true);
             renderProductPills();
-            loadCaseIntoUI(getActiveCase());
+            refreshActiveCaseUI();
             renderSidebar();
-        };
-
-        function buildStatementTablesDOM() {
-            const buildRows = (prefix, includeOutlierCol) => {
-                let html = '';
-                for (let i = 0; i < 6; i++) {
-                    html += `
-                        <tr id="${prefix}-row-${i}" class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-2 px-3">
-                                <input type="text" id="${prefix}-month-${i}" oninput="onStmtInput('${prefix}', ${i}, 'month', this.value)"
-                                    class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            <td class="py-2 px-2 col-2round hidden bg-blue-50/20">
-                                <input type="number" step="any" id="${prefix}-mid-${i}" oninput="onStmtInput('${prefix}', ${i}, 'mid', this.value)" placeholder="0"
-                                    class="w-full px-2 py-1.5 text-sm text-right bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            <td class="py-2 px-2 col-2round hidden bg-blue-50/20">
-                                <input type="number" step="any" id="${prefix}-end-${i}" oninput="onStmtInput('${prefix}', ${i}, 'end', this.value)" placeholder="0"
-                                    class="w-full px-2 py-1.5 text-sm text-right bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            <td class="py-2 px-3">
-                                <input type="number" step="any" id="${prefix}-sal-${i}" oninput="onStmtInput('${prefix}', ${i}, 'sal', this.value)" placeholder="0"
-                                    class="w-full px-2.5 py-1.5 text-sm font-semibold text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            <td class="py-2 px-3">
-                                <input type="number" step="any" id="${prefix}-o50-${i}" oninput="onStmtInput('${prefix}', ${i}, 'o50', this.value)" placeholder="0"
-                                    class="w-full px-2.5 py-1.5 text-sm text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            <td class="py-2 px-3">
-                                <input type="number" step="any" id="${prefix}-o100-${i}" oninput="onStmtInput('${prefix}', ${i}, 'o100', this.value)" placeholder="0"
-                                    class="w-full px-2.5 py-1.5 text-sm text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            </td>
-                            ${includeOutlierCol ? `<td id="b-outlier-cell-${i}" class="py-2 px-3 text-center col-outlier-badge hidden text-xs">-</td>` : ''}
-                        </tr>`;
-                }
-                return html;
-            };
-            document.getElementById('borrower-stmt-tbody').innerHTML = buildRows('b', true);
-            document.getElementById('guarantor-stmt-tbody').innerHTML = buildRows('g', false);
+            showToast(`เปลี่ยน Product เป็น "${prod.name}" แล้ว`);
         }
 
-        function populateEmpStatusSelects() {
-            const optionsHtml = '<option value="">-- เลือกสถานภาพการทำงานและรายได้ --</option>' +
-                EMP_STATUS_OPTIONS.map((opt, idx) => `<option value="${escapeHtml(opt)}">${idx + 1}. ${escapeHtml(opt)}</option>`).join('');
-            document.getElementById('doc1-empStatus').innerHTML = optionsHtml;
-            document.getElementById('doc1-gEmpStatus').innerHTML = optionsHtml;
+        function openProductConfigModal() {
+            renderProductConfigList();
+            document.getElementById('product-modal').classList.remove('hidden');
         }
 
-        function populateMotorcycleBaseDropdowns() {
-            const brandHtml = '<option value="">-- เลือกแบรนด์รถ --</option>' +
-                Object.keys(MOTORCYCLE_CATALOG).map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
-            const yearHtml = '<option value="">-- เลือกปีรถ --</option>' +
-                MOTORCYCLE_YEARS.map(y => {
-                    if (y === OTHER_OPTION) return `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`;
-                    return `<option value="${y}">${y} (พ.ศ. ${Number(y) + 543})</option>`;
+        function closeProductConfigModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function renderProductConfigList() {
+            const listEl = document.getElementById('product-config-list');
+            if (!listEl) return;
+            listEl.innerHTML = products.map(p => {
+                const checksHtml = Object.keys(DOC_LABELS).map(numStr => {
+                    const num = Number(numStr);
+                    const checked = p.requiredDocs.includes(num);
+                    return `
+                        <label class="flex items-center gap-1.5 text-xs bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleProductTemplateDoc('${escapeHtml(p.id)}', ${num}, this.checked)"
+                                class="w-3.5 h-3.5 rounded text-brand-600">
+                            <span>${num}. ${escapeHtml(DOC_LABELS[num])}</span>
+                        </label>`;
                 }).join('');
 
-            ['doc2', 'doc5'].forEach(docKey => {
-                document.getElementById(`${docKey}-brand`).innerHTML = brandHtml;
-                document.getElementById(`${docKey}-year`).innerHTML = yearHtml;
-                populateMotorcycleModelDropdown(docKey, '', '');
-            });
+                return `
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-sm text-navy-900">${escapeHtml(p.name)}</span>
+                                <span class="ml-2 text-xs px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-semibold">${escapeHtml(p.shortName)}</span>
+                            </div>
+                            <span class="text-xs text-slate-400">ต้องใช้ ${p.requiredDocs.length} รายการ</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${checksHtml}</div>
+                    </div>`;
+            }).join('');
         }
 
-        function populateMotorcycleModelDropdown(docKey, brandVal, selectedModel) {
-            const modelEl = document.getElementById(`${docKey}-model`);
-            const models = (brandVal && MOTORCYCLE_CATALOG[brandVal]) ? MOTORCYCLE_CATALOG[brandVal] : [OTHER_OPTION];
-            let html = '<option value="">-- เลือกรุ่นรถ --</option>' +
-                models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
-            if (selectedModel && !models.includes(selectedModel)) {
-                html += `<option value="${escapeHtml(selectedModel)}">${escapeHtml(selectedModel)}</option>`;
+        function toggleProductTemplateDoc(productId, docNum, isChecked) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+            if (isChecked) {
+                if (!prod.requiredDocs.includes(docNum)) prod.requiredDocs.push(docNum);
+            } else {
+                prod.requiredDocs = prod.requiredDocs.filter(n => n !== docNum);
             }
-            modelEl.innerHTML = html;
-            modelEl.value = selectedModel || '';
-        }
+            prod.requiredDocs.sort((a, b) => a - b);
 
-        function onVehicleBrandChange(docKey, val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note[docKey].brand = val;
-            if (val !== OTHER_OPTION) c.note[docKey].brandOther = '';
-            const allowed = MOTORCYCLE_CATALOG[val] || [];
-            if (c.note[docKey].model && !allowed.includes(c.note[docKey].model)) {
-                c.note[docKey].model = '';
-                c.note[docKey].modelOther = '';
+            const activeC = getActiveCase();
+            if (activeC && activeC.productId === productId) {
+                activeC.requiredDocs = [...prod.requiredDocs];
+                saveCaseToCloud(activeC, true);
             }
-            populateMotorcycleModelDropdown(docKey, val, c.note[docKey].model);
-            document.getElementById(`${docKey}-brandOther`).value = c.note[docKey].brandOther || '';
-            document.getElementById(`${docKey}-modelOther`).value = c.note[docKey].modelOther || '';
-            saveTodayToStorage();
+            saveProductsToCloud();
+            renderProductConfigList();
             refreshActiveCaseUI();
             renderSidebar();
         }
 
-        function onVehicleModelChange(docKey, val) {
+        function addNewProduct() {
+            const nameEl = document.getElementById('new-product-name');
+            const shortEl = document.getElementById('new-product-short');
+            const name = (nameEl.value || '').trim();
+            if (!name) {
+                showToast('กรุณากรอกชื่อ Product ใหม่');
+                return;
+            }
+            const shortName = (shortEl.value || '').trim() || name;
+            const newProd = {
+                id: 'prod_' + Date.now(),
+                name,
+                shortName,
+                requiredDocs: [1, 2, 3, 5, 6, 8]
+            };
+            products.push(newProd);
+            nameEl.value = '';
+            shortEl.value = '';
+            saveProductsToCloud();
+            renderProductConfigList();
+            renderProductPills();
+            showToast(`เพิ่ม "${name}" เรียบร้อย`);
+        }
+
+        function updateNoteField(docKey, field, val) {
+            const c = getActiveCase();
+            if (!c || !c.note[docKey]) return;
+            c.note[docKey][field] = val;
+            saveCaseToCloud(c, typeof val === 'boolean');
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function setCustomerType(isExisting) {
             const c = getActiveCase();
             if (!c) return;
-            c.note[docKey].model = val;
-            if (val !== OTHER_OPTION) c.note[docKey].modelOther = '';
-            document.getElementById(`${docKey}-modelOther`).value = c.note[docKey].modelOther || '';
-            saveTodayToStorage();
+            c.note.doc1.isExistingCustomer = !!isExisting;
+            saveCaseToCloud(c, true);
             refreshActiveCaseUI();
             renderSidebar();
         }
 
-        function onVehicleYearChange(docKey, val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note[docKey].year = val;
-            if (val !== OTHER_OPTION) c.note[docKey].yearOther = '';
-            document.getElementById(`${docKey}-yearOther`).value = c.note[docKey].yearOther || '';
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function resolveVehicleInfo(docObj) {
-            const d = docObj || {};
-            const brand = d.brand === OTHER_OPTION ? (d.brandOther || '').trim() : (d.brand || '').trim();
-            const model = d.model === OTHER_OPTION ? (d.modelOther || '').trim() : (d.model || '').trim();
-            const year = d.year === OTHER_OPTION ? (d.yearOther || '').trim() : (d.year || '').trim();
-            const price = hasVal(d.price) ? parseN(d.price) : null;
-            const hasAny = Boolean(brand || model || year || price !== null);
-            return { brand, model, year, price, hasAny };
+        // =========================================================================
+        // VEHICLE COMPARISON & EMP STATUS FORMATTER
+        // =========================================================================
+        function resolveVehicleField(docObj, field) {
+            const raw = (docObj[field] || '').trim();
+            if (!raw) return '';
+            if (raw === OTHER_OPTION) {
+                return (docObj[`${field}Other`] || '').trim() || OTHER_OPTION;
+            }
+            return raw;
         }
 
         function compareVehicleTransferAndRateBook(c) {
-            const v2 = resolveVehicleInfo(c.note.doc2);
-            const v5 = resolveVehicleInfo(c.note.doc5);
+            const d2 = c.note.doc2;
+            const d5 = c.note.doc5;
+
+            const v2 = {
+                brand: resolveVehicleField(d2, 'brand'),
+                model: resolveVehicleField(d2, 'model'),
+                year: resolveVehicleField(d2, 'year'),
+                price: hasVal(d2.price) ? parseN(d2.price) : null,
+                hasAny: false
+            };
+            v2.hasAny = Boolean(v2.brand || v2.model || v2.year || v2.price !== null);
+
+            const v5 = {
+                brand: resolveVehicleField(d5, 'brand'),
+                model: resolveVehicleField(d5, 'model'),
+                year: resolveVehicleField(d5, 'year'),
+                price: hasVal(d5.price) ? parseN(d5.price) : null,
+                hasAny: false
+            };
+            v5.hasAny = Boolean(v5.brand || v5.model || v5.year || v5.price !== null);
+
             const fields = [
                 {
                     label: 'แบรนด์รถ',
@@ -1880,458 +2142,28 @@
                     val2: v2.price !== null ? `${fmtInt(v2.price)} บ.` : '-',
                     val5: v5.price !== null ? `${fmtInt(v5.price)} บ.` : '-',
                     bothFilled: v2.price !== null && v5.price !== null,
-                    match: v2.price !== null && v5.price !== null && v2.price === v5.price
+                    match: v2.price !== null && v5.price !== null && Math.abs(v2.price - v5.price) < 0.01
                 }
             ];
 
             const diffs = fields.filter(f => f.bothFilled && !f.match).map(f => f.label);
-            const allFilled = fields.every(f => f.bothFilled);
+            const allFourFilled = fields.every(f => f.bothFilled);
+
             let status = 'incomplete';
             if (diffs.length > 0) status = 'mismatch';
-            else if (allFilled) status = 'match';
-            return { v2, v5, fields, diffs, status };
+            else if (allFourFilled) status = 'match';
+
+            return { status, diffs, v2, v5, fields };
         }
 
         function formatEmpStatusText(status, otherText) {
-            if (!status) return '-';
-            if (status === EMP_STATUS_OTHER_LABEL) {
-                return otherText && otherText.trim() ? `${status}: ${otherText.trim()}` : status;
+            const s = (status || '').trim();
+            if (!s) return '-';
+            if (s === EMP_STATUS_OTHER_LABEL) {
+                const extra = (otherText || '').trim();
+                return extra ? `อื่นๆ (${extra})` : 'อาชีพ อื่นๆ';
             }
-            return status;
-        }
-
-        // =========================================================================
-        // PRODUCT SELECTION & CONFIG MODAL
-        // =========================================================================
-        function renderProductPills() {
-            const container = document.getElementById('product-pill-group');
-            const c = getActiveCase();
-            const currentPid = c ? c.productId : products[0].id;
-            container.innerHTML = products.map(p => {
-                const isSelected = p.id === currentPid;
-                const cls = isSelected
-                    ? 'bg-brand-600 text-white border-brand-600 shadow-sm ring-2 ring-brand-200'
-                    : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100 hover:border-slate-400';
-                return `<button type="button" data-product-id="${escapeHtml(p.id)}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${cls}">${escapeHtml(p.name)}</button>`;
-            }).join('');
-        }
-
-        function selectProductForActiveCase(productId) {
-            const c = getActiveCase();
-            if (!c) return;
-            const prod = products.find(p => p.id === productId);
-            if (!prod) return;
-            c.productId = prod.id;
-            c.requiredDocs = [...prod.requiredDocs];
-            saveTodayToStorage();
-            renderProductPills();
-            refreshActiveCaseUI();
-            renderSidebar();
-            showToast(`เปลี่ยนเป็น ${prod.name} แล้ว`);
-        }
-
-        function openProductConfigModal() {
-            renderProductConfigList();
-            document.getElementById('product-modal').classList.remove('hidden');
-        }
-
-        function closeProductConfigModal() {
-            document.getElementById('product-modal').classList.add('hidden');
-        }
-
-        function renderProductConfigList() {
-            const container = document.getElementById('product-config-list');
-            container.innerHTML = products.map(p => {
-                const checkboxes = Object.keys(DOC_LABELS).map(numStr => {
-                    const num = Number(numStr);
-                    const checked = p.requiredDocs.includes(num) ? 'checked' : '';
-                    return `
-                        <label class="flex items-center gap-1.5 text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100">
-                            <input type="checkbox" ${checked} onchange="toggleProductTemplateDoc('${escapeHtml(p.id)}', ${num}, this.checked)" class="w-3.5 h-3.5 text-brand-600 rounded">
-                            <span>${num}. ${DOC_LABELS[num]}</span>
-                        </label>`;
-                }).join('');
-                return `
-                    <div class="border border-slate-200 rounded-xl p-4 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-sm text-navy-900">${escapeHtml(p.name)}</span>
-                                <span class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(p.shortName)}</span>
-                            </div>
-                            <span class="text-xs text-slate-500">ต้องใช้ ${p.requiredDocs.length} รายการ</span>
-                        </div>
-                        <div class="flex flex-wrap gap-2">${checkboxes}</div>
-                    </div>`;
-            }).join('');
-        }
-
-        function toggleProductTemplateDoc(productId, docNum, isChecked) {
-            const prod = products.find(p => p.id === productId);
-            if (!prod) return;
-            if (isChecked) {
-                if (!prod.requiredDocs.includes(docNum)) prod.requiredDocs.push(docNum);
-            } else {
-                prod.requiredDocs = prod.requiredDocs.filter(n => n !== docNum);
-            }
-            prod.requiredDocs.sort((a, b) => a - b);
-
-            const c = getActiveCase();
-            if (c && c.productId === productId) {
-                c.requiredDocs = [...prod.requiredDocs];
-                refreshActiveCaseUI();
-                renderSidebar();
-            }
-            saveTodayToStorage();
-            renderProductConfigList();
-        }
-
-        function addNewProduct() {
-            const nameEl = document.getElementById('new-product-name');
-            const shortEl = document.getElementById('new-product-short');
-            const name = nameEl.value.trim();
-            if (!name) {
-                showToast('กรุณากรอกชื่อ Product ใหม่');
-                return;
-            }
-            const shortName = shortEl.value.trim() || name.slice(0, 14);
-            products.push({
-                id: 'prod_' + Date.now(),
-                name,
-                shortName,
-                requiredDocs: [1, 2, 3, 5, 6, 8]
-            });
-            nameEl.value = '';
-            shortEl.value = '';
-            saveTodayToStorage();
-            renderProductConfigList();
-            renderProductPills();
-            showToast(`เพิ่ม ${name} เรียบร้อย`);
-        }
-
-        // =========================================================================
-        // CASE MANAGEMENT (1-DAY SIDEBAR)
-        // =========================================================================
-        function createNewCase() {
-            selectedDate = getTodayISO();
-            const c = createCaseObject(selectedDate, 'p20_buy');
-            cases.unshift(c);
-            activeCaseId = c.id;
-            saveTodayToStorage();
-            renderProductPills();
-            loadCaseIntoUI(c);
-            renderSidebar();
-            showToast('สร้างเคสใหม่วันนี้เรียบร้อย');
-        }
-
-        function selectCase(caseId) {
-            const c = cases.find(item => item.id === caseId);
-            if (!c) return;
-            activeCaseId = c.id;
-            saveTodayToStorage();
-            renderProductPills();
-            loadCaseIntoUI(c);
-            renderSidebar();
-        }
-
-        function requestDeleteCase(caseId, ev) {
-            ev.stopPropagation();
-            openConfirmModal(
-                'ลบเคสนี้?',
-                'ข้อมูลการจดโน้ตและตัวเลขคำนวณของเคสนี้จะถูกลบออกทันที',
-                () => {
-                    cases = cases.filter(c => c.id !== caseId);
-                    if (cases.length === 0) {
-                        const fresh = createCaseObject(selectedDate, 'p20_buy');
-                        cases.push(fresh);
-                        activeCaseId = fresh.id;
-                    } else if (activeCaseId === caseId) {
-                        activeCaseId = cases[0].id;
-                    }
-                    saveTodayToStorage();
-                    renderProductPills();
-                    loadCaseIntoUI(getActiveCase());
-                    renderSidebar();
-                    showToast('ลบเคสเรียบร้อยแล้ว');
-                }
-            );
-        }
-
-        function requestClearSession() {
-            openConfirmModal(
-                'ล้างข้อมูลวันนี้ทั้งหมด?',
-                'เคสทั้งหมดของวันนี้ โน้ตทั้งหมด และตัวเลขคำนวณทั้งหมดจะถูกลบออกจากเครื่องทันที',
-                () => {
-                    try { localStorage.removeItem(DAILY_STORAGE_KEY); } catch (_) {}
-                    cases = [];
-                    selectedDate = getTodayISO();
-                    const fresh = createCaseObject(selectedDate, 'p20_buy');
-                    cases.push(fresh);
-                    activeCaseId = fresh.id;
-                    saveTodayToStorage();
-                    renderProductPills();
-                    loadCaseIntoUI(fresh);
-                    renderSidebar();
-                    showToast('ล้างข้อมูลวันนี้ทั้งหมดเรียบร้อย');
-                }
-            );
-        }
-
-        function openConfirmModal(title, desc, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-desc').textContent = desc;
-            pendingConfirmCallback = onConfirm;
-            document.getElementById('confirm-modal').classList.remove('hidden');
-        }
-
-        function closeConfirmModal() {
-            document.getElementById('confirm-modal').classList.add('hidden');
-            pendingConfirmCallback = null;
-        }
-
-        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-            if (typeof pendingConfirmCallback === 'function') pendingConfirmCallback();
-            closeConfirmModal();
-        });
-
-        // =========================================================================
-        // LOAD CASE INTO UI & INPUT HANDLERS
-        // =========================================================================
-        function loadCaseIntoUI(c) {
-            if (!c) return;
-            document.getElementById('note-today-display').textContent = formatThaiDate(c.date);
-
-            const n = c.note;
-            document.getElementById('doc1-has').checked = !!n.doc1.has;
-            document.getElementById('doc1-borrowerName').value = n.doc1.borrowerName || '';
-            document.getElementById('doc1-empStatus').value = n.doc1.empStatus || '';
-            document.getElementById('doc1-empStatusOther').value = n.doc1.empStatusOther || '';
-            document.getElementById('doc1-position').value = n.doc1.position || '';
-            document.getElementById('doc1-appIncome').value = n.doc1.appIncome || '';
-            document.getElementById('doc1-hasGuarantor').checked = !!n.doc1.hasGuarantor;
-            document.getElementById('doc1-gName').value = n.doc1.gName || '';
-            document.getElementById('doc1-gEmpStatus').value = n.doc1.gEmpStatus || '';
-            document.getElementById('doc1-gEmpStatusOther').value = n.doc1.gEmpStatusOther || '';
-            document.getElementById('doc1-gPosition').value = n.doc1.gPosition || '';
-            document.getElementById('doc1-gIncome').value = n.doc1.gIncome || '';
-
-            document.getElementById('doc2-has').checked = !!n.doc2.has;
-            document.getElementById('doc2-brand').value = n.doc2.brand || '';
-            document.getElementById('doc2-brandOther').value = n.doc2.brandOther || '';
-            populateMotorcycleModelDropdown('doc2', n.doc2.brand, n.doc2.model);
-            document.getElementById('doc2-modelOther').value = n.doc2.modelOther || '';
-            document.getElementById('doc2-year').value = n.doc2.year || '';
-            document.getElementById('doc2-yearOther').value = n.doc2.yearOther || '';
-            document.getElementById('doc2-price').value = n.doc2.price || '';
-
-            document.getElementById('doc3-has').checked = !!n.doc3.has;
-            document.getElementById('doc3-remark').value = n.doc3.remark || '';
-            document.getElementById('doc4-has').checked = !!n.doc4.has;
-            document.getElementById('doc4-remark').value = n.doc4.remark || '';
-
-            document.getElementById('doc5-has').checked = !!n.doc5.has;
-            document.getElementById('doc5-brand').value = n.doc5.brand || '';
-            document.getElementById('doc5-brandOther').value = n.doc5.brandOther || '';
-            populateMotorcycleModelDropdown('doc5', n.doc5.brand, n.doc5.model);
-            document.getElementById('doc5-modelOther').value = n.doc5.modelOther || '';
-            document.getElementById('doc5-year').value = n.doc5.year || '';
-            document.getElementById('doc5-yearOther').value = n.doc5.yearOther || '';
-            document.getElementById('doc5-price').value = n.doc5.price || '';
-
-            document.getElementById('doc6-has').checked = !!n.doc6.has;
-            document.getElementById('doc6-remark').value = n.doc6.remark || '';
-            document.getElementById('doc7-has').checked = !!n.doc7.has;
-            document.getElementById('doc7-remark').value = n.doc7.remark || '';
-
-            document.getElementById('doc8-hasCarPhoto').checked = !!n.doc8.hasCarPhoto;
-            document.getElementById('doc8-hasChassisPhoto').checked = !!n.doc8.hasChassisPhoto;
-            document.getElementById('doc8-remark').value = n.doc8.remark || '';
-
-            document.getElementById('doc9-has').checked = !!n.doc9.has;
-            document.getElementById('doc9-remark').value = n.doc9.remark || '';
-            document.getElementById('note-extraNote').value = n.extraNote || '';
-
-            const cl = c.calc;
-            document.getElementById('input-k3').value = cl.k3 || '';
-            document.getElementById('toggle-guarantor').checked = !!cl.hasGuarantor;
-            document.getElementById('toggle-guarantor-slip').checked = !!cl.hasGuarantor;
-            document.getElementById('toggle-ncb').checked = !!cl.ncb;
-            document.getElementById('toggle-outlier').checked = !!cl.outlier;
-
-            for (let i = 0; i < 6; i++) {
-                ['month', 'mid', 'end', 'sal', 'o50', 'o100'].forEach(f => {
-                    document.getElementById(`b-${f}-${i}`).value = cl.bRows[i][f] || '';
-                    document.getElementById(`g-${f}-${i}`).value = cl.gRows[i][f] || '';
-                });
-            }
-            ['date', 'base', 'total', 'net', 'exp', 'o50', 'o100', 'bonus'].forEach(f => {
-                document.getElementById(`slip-b-${f}`).value = cl.bSlip[f] || '';
-                document.getElementById(`slip-g-${f}`).value = cl.gSlip[f] || '';
-            });
-            document.getElementById('slip-b-hasBonus').checked = !!cl.bSlip.hasBonus;
-            document.getElementById('slip-g-hasBonus').checked = !!cl.gSlip.hasBonus;
-
-            refreshActiveCaseUI();
-        }
-
-        function updateNoteField(docKey, field, value) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note[docKey][field] = value;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function setCustomerType(isExisting) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note.doc1.isExistingCustomer = isExisting;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function updateExtraNote(val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note.extraNote = val;
-            saveTodayToStorage();
-            updateReportTexts();
-        }
-
-        function toggleCaseDocRequired(docNum, isReq) {
-            const c = getActiveCase();
-            if (!c) return;
-            if (isReq) {
-                if (!c.requiredDocs.includes(docNum)) c.requiredDocs.push(docNum);
-            } else {
-                c.requiredDocs = c.requiredDocs.filter(n => n !== docNum);
-            }
-            c.requiredDocs.sort((a, b) => a - b);
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function checkAllRequiredDocs() {
-            const c = getActiveCase();
-            if (!c) return;
-            c.requiredDocs.forEach(num => {
-                if (num === 8) {
-                    c.note.doc8.hasCarPhoto = true;
-                    c.note.doc8.hasChassisPhoto = true;
-                } else {
-                    c.note[`doc${num}`].has = true;
-                }
-            });
-            saveTodayToStorage();
-            loadCaseIntoUI(c);
-            renderSidebar();
-            showToast('ติ๊กเอกสารที่ต้องใช้ครบทุกรายการแล้ว');
-        }
-
-        function onSidebarSearch(val) {
-            sidebarSearchQuery = (val || '').trim().toLowerCase();
-            renderSidebar();
-        }
-
-        function setSidebarProductFilter(pid) {
-            sidebarProductFilter = (sidebarProductFilter === pid) ? 'ALL' : pid;
-            renderSidebar();
-        }
-
-        function syncK3FromNote(val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note.doc1.appIncome = val;
-            c.calc.k3 = val;
-            document.getElementById('input-k3').value = val;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function syncK3FromHeader(val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.calc.k3 = val;
-            c.note.doc1.appIncome = val;
-            document.getElementById('doc1-appIncome').value = val;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function copyVehicleFromTransferToRateBook() {
-            const c = getActiveCase();
-            if (!c) return;
-            const d2 = c.note.doc2;
-            c.note.doc5.brand = d2.brand || '';
-            c.note.doc5.brandOther = d2.brandOther || '';
-            c.note.doc5.model = d2.model || '';
-            c.note.doc5.modelOther = d2.modelOther || '';
-            c.note.doc5.year = d2.year || '';
-            c.note.doc5.yearOther = d2.yearOther || '';
-            c.note.doc5.price = d2.price || '';
-            saveTodayToStorage();
-            loadCaseIntoUI(c);
-            renderSidebar();
-            showToast('คัดลอกข้อมูลรถจากใบขอโอนเงินไป Rate Book แล้ว');
-        }
-
-        function syncGuarantorAll(checked) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.note.doc1.hasGuarantor = checked;
-            c.calc.hasGuarantor = checked;
-            document.getElementById('doc1-hasGuarantor').checked = checked;
-            document.getElementById('toggle-guarantor').checked = checked;
-            document.getElementById('toggle-guarantor-slip').checked = checked;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function setPaymentMode(mode) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.calc.paymentMode = mode;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-        }
-
-        function onCalcToggleChange() {
-            const c = getActiveCase();
-            if (!c) return;
-            c.calc.ncb = document.getElementById('toggle-ncb').checked;
-            c.calc.outlier = document.getElementById('toggle-outlier').checked;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function onStmtInput(prefix, idx, field, val) {
-            const c = getActiveCase();
-            if (!c) return;
-            const rows = prefix === 'b' ? c.calc.bRows : c.calc.gRows;
-            rows[idx][field] = val;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
-        }
-
-        function saveSlipAndRecalc() {
-            const c = getActiveCase();
-            if (!c) return;
-            ['date', 'base', 'total', 'net', 'exp', 'o50', 'o100', 'bonus'].forEach(f => {
-                c.calc.bSlip[f] = document.getElementById(`slip-b-${f}`).value;
-                c.calc.gSlip[f] = document.getElementById(`slip-g-${f}`).value;
-            });
-            c.calc.bSlip.hasBonus = document.getElementById('slip-b-hasBonus').checked;
-            c.calc.gSlip.hasBonus = document.getElementById('slip-g-hasBonus').checked;
-            saveTodayToStorage();
-            refreshActiveCaseUI();
-            renderSidebar();
+            return s;
         }
 
         // =========================================================================
@@ -2533,8 +2365,411 @@
         }
 
         // =========================================================================
-        // REFRESH ACTIVE CASE UI
+        // INITIALIZATION & DOM BUILDERS
         // =========================================================================
+        window.onload = function() {
+            parseUrlHashParams();
+            document.getElementById('note-today-display').textContent = formatThaiDate(getTodayISO());
+            buildStatementTablesDOM();
+            populateEmpStatusSelects();
+            populateMotorcycleBaseDropdowns();
+
+            const pillGroup = document.getElementById('product-pill-group');
+            pillGroup.addEventListener('click', function(e) {
+                const btn = e.target.closest('button[data-product-id]');
+                if (!btn) return;
+                selectProductForActiveCase(btn.getAttribute('data-product-id'));
+            });
+
+            document.getElementById('login-username').focus();
+        };
+
+        function buildStatementTablesDOM() {
+            const buildRows = (prefix, includeOutlierCol) => {
+                let html = '';
+                for (let i = 0; i < 6; i++) {
+                    html += `
+                        <tr id="${prefix}-row-${i}" class="hover:bg-slate-50/70 transition-colors">
+                            <td class="py-2 px-3">
+                                <input type="text" id="${prefix}-month-${i}" oninput="onStmtInput('${prefix}', ${i}, 'month', this.value)"
+                                    class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            <td class="py-2 px-2 col-2round hidden bg-blue-50/20">
+                                <input type="number" step="any" id="${prefix}-mid-${i}" oninput="onStmtInput('${prefix}', ${i}, 'mid', this.value)" placeholder="0"
+                                    class="w-full px-2 py-1.5 text-sm text-right bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            <td class="py-2 px-2 col-2round hidden bg-blue-50/20">
+                                <input type="number" step="any" id="${prefix}-end-${i}" oninput="onStmtInput('${prefix}', ${i}, 'end', this.value)" placeholder="0"
+                                    class="w-full px-2 py-1.5 text-sm text-right bg-white border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            <td class="py-2 px-3">
+                                <input type="number" step="any" id="${prefix}-sal-${i}" oninput="onStmtInput('${prefix}', ${i}, 'sal', this.value)" placeholder="0"
+                                    class="w-full px-2.5 py-1.5 text-sm font-semibold text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            <td class="py-2 px-3">
+                                <input type="number" step="any" id="${prefix}-o50-${i}" oninput="onStmtInput('${prefix}', ${i}, 'o50', this.value)" placeholder="0"
+                                    class="w-full px-2.5 py-1.5 text-sm text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            <td class="py-2 px-3">
+                                <input type="number" step="any" id="${prefix}-o100-${i}" oninput="onStmtInput('${prefix}', ${i}, 'o100', this.value)" placeholder="0"
+                                    class="w-full px-2.5 py-1.5 text-sm text-right bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </td>
+                            ${includeOutlierCol ? `<td id="b-outlier-cell-${i}" class="py-2 px-3 text-center col-outlier-badge hidden text-xs">-</td>` : ''}
+                        </tr>`;
+                }
+                return html;
+            };
+            document.getElementById('borrower-stmt-tbody').innerHTML = buildRows('b', true);
+            document.getElementById('guarantor-stmt-tbody').innerHTML = buildRows('g', false);
+        }
+
+        function populateEmpStatusSelects() {
+            const optionsHtml = '<option value="">-- เลือกสถานภาพการทำงานและรายได้ --</option>' +
+                EMP_STATUS_OPTIONS.map((opt, idx) => `<option value="${escapeHtml(opt)}">${idx + 1}. ${escapeHtml(opt)}</option>`).join('');
+            document.getElementById('doc1-empStatus').innerHTML = optionsHtml;
+            document.getElementById('doc1-gEmpStatus').innerHTML = optionsHtml;
+        }
+
+        function populateMotorcycleBaseDropdowns() {
+            const brandHtml = '<option value="">-- เลือกแบรนด์รถ --</option>' +
+                Object.keys(MOTORCYCLE_CATALOG).map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+            const yearHtml = '<option value="">-- เลือกปีรถ --</option>' +
+                MOTORCYCLE_YEARS.map(y => {
+                    if (y === OTHER_OPTION) return `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`;
+                    return `<option value="${y}">${y} (พ.ศ. ${Number(y) + 543})</option>`;
+                }).join('');
+
+            ['doc2', 'doc5'].forEach(docKey => {
+                document.getElementById(`${docKey}-brand`).innerHTML = brandHtml;
+                document.getElementById(`${docKey}-year`).innerHTML = yearHtml;
+                populateMotorcycleModelDropdown(docKey, '', '');
+            });
+        }
+
+        function populateMotorcycleModelDropdown(docKey, brandVal, selectedModel) {
+            const modelEl = document.getElementById(`${docKey}-model`);
+            const models = (brandVal && MOTORCYCLE_CATALOG[brandVal]) ? MOTORCYCLE_CATALOG[brandVal] : [OTHER_OPTION];
+            let html = '<option value="">-- เลือกรุ่นรถ --</option>' +
+                models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+            if (selectedModel && !models.includes(selectedModel)) {
+                html += `<option value="${escapeHtml(selectedModel)}">${escapeHtml(selectedModel)}</option>`;
+            }
+            modelEl.innerHTML = html;
+            modelEl.value = selectedModel || '';
+        }
+
+        function onVehicleBrandChange(docKey, val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note[docKey].brand = val;
+            if (val !== OTHER_OPTION) c.note[docKey].brandOther = '';
+            const allowed = MOTORCYCLE_CATALOG[val] || [];
+            if (c.note[docKey].model && !allowed.includes(c.note[docKey].model)) {
+                c.note[docKey].model = '';
+                c.note[docKey].modelOther = '';
+            }
+            populateMotorcycleModelDropdown(docKey, val, c.note[docKey].model);
+            document.getElementById(`${docKey}-brandOther`).value = c.note[docKey].brandOther || '';
+            document.getElementById(`${docKey}-modelOther`).value = c.note[docKey].modelOther || '';
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function onVehicleModelChange(docKey, val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note[docKey].model = val;
+            if (val !== OTHER_OPTION) c.note[docKey].modelOther = '';
+            document.getElementById(`${docKey}-modelOther`).value = c.note[docKey].modelOther || '';
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function onVehicleYearChange(docKey, val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note[docKey].year = val;
+            if (val !== OTHER_OPTION) c.note[docKey].yearOther = '';
+            document.getElementById(`${docKey}-yearOther`).value = c.note[docKey].yearOther || '';
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function updateExtraNote(val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note.extraNote = val;
+            saveCaseToCloud(c, false);
+            updateReportTexts();
+        }
+
+        function toggleCaseDocRequired(docNum, isReq) {
+            const c = getActiveCase();
+            if (!c) return;
+            if (isReq) {
+                if (!c.requiredDocs.includes(docNum)) c.requiredDocs.push(docNum);
+            } else {
+                c.requiredDocs = c.requiredDocs.filter(n => n !== docNum);
+            }
+            c.requiredDocs.sort((a, b) => a - b);
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function checkAllRequiredDocs() {
+            const c = getActiveCase();
+            if (!c) return;
+            c.requiredDocs.forEach(num => {
+                if (num === 8) {
+                    c.note.doc8.hasCarPhoto = true;
+                    c.note.doc8.hasChassisPhoto = true;
+                } else {
+                    c.note[`doc${num}`].has = true;
+                }
+            });
+            saveCaseToCloud(c, true);
+            loadCaseIntoUI(c, false);
+            renderSidebar();
+            showToast('ติ๊กเอกสารที่ต้องใช้ครบทุกรายการแล้ว');
+        }
+
+        function onSidebarDateFilterChange(val) {
+            dateFilterMode = val || 'TODAY';
+            renderSidebar();
+            updateReportTexts();
+        }
+
+        function onSidebarSearch(val) {
+            sidebarSearchQuery = (val || '').trim().toLowerCase();
+            renderSidebar();
+        }
+
+        function setSidebarProductFilter(pid) {
+            sidebarProductFilter = (sidebarProductFilter === pid) ? 'ALL' : pid;
+            renderSidebar();
+        }
+
+        function syncK3FromNote(val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note.doc1.appIncome = val;
+            c.calc.k3 = val;
+            document.getElementById('input-k3').value = val;
+            saveCaseToCloud(c, false);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function syncK3FromHeader(val) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.calc.k3 = val;
+            c.note.doc1.appIncome = val;
+            document.getElementById('doc1-appIncome').value = val;
+            saveCaseToCloud(c, false);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function copyVehicleFromTransferToRateBook() {
+            const c = getActiveCase();
+            if (!c) return;
+            const d2 = c.note.doc2;
+            c.note.doc5.brand = d2.brand || '';
+            c.note.doc5.brandOther = d2.brandOther || '';
+            c.note.doc5.model = d2.model || '';
+            c.note.doc5.modelOther = d2.modelOther || '';
+            c.note.doc5.year = d2.year || '';
+            c.note.doc5.yearOther = d2.yearOther || '';
+            c.note.doc5.price = d2.price || '';
+            saveCaseToCloud(c, true);
+            loadCaseIntoUI(c, false);
+            renderSidebar();
+            showToast('คัดลอกข้อมูลรถจากใบขอโอนเงินไป Rate Book แล้ว');
+        }
+
+        function syncGuarantorAll(checked) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.note.doc1.hasGuarantor = checked;
+            c.calc.hasGuarantor = checked;
+            document.getElementById('doc1-hasGuarantor').checked = checked;
+            document.getElementById('toggle-guarantor').checked = checked;
+            document.getElementById('toggle-guarantor-slip').checked = checked;
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function setPaymentMode(mode) {
+            const c = getActiveCase();
+            if (!c) return;
+            c.calc.paymentMode = mode;
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+        }
+
+        function onCalcToggleChange() {
+            const c = getActiveCase();
+            if (!c) return;
+            c.calc.ncb = document.getElementById('toggle-ncb').checked;
+            c.calc.outlier = document.getElementById('toggle-outlier').checked;
+            saveCaseToCloud(c, true);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function onStmtInput(prefix, idx, field, val) {
+            const c = getActiveCase();
+            if (!c) return;
+            const rows = prefix === 'b' ? c.calc.bRows : c.calc.gRows;
+            rows[idx][field] = val;
+            saveCaseToCloud(c, false);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        function saveSlipAndRecalc() {
+            const c = getActiveCase();
+            if (!c) return;
+            ['date', 'base', 'total', 'net', 'exp', 'o50', 'o100', 'bonus'].forEach(f => {
+                c.calc.bSlip[f] = document.getElementById(`slip-b-${f}`).value;
+                c.calc.gSlip[f] = document.getElementById(`slip-g-${f}`).value;
+            });
+            c.calc.bSlip.hasBonus = document.getElementById('slip-b-hasBonus').checked;
+            c.calc.gSlip.hasBonus = document.getElementById('slip-g-hasBonus').checked;
+            saveCaseToCloud(c, false);
+            refreshActiveCaseUI();
+            renderSidebar();
+        }
+
+        // =========================================================================
+        // SIDEBAR & MAIN UI REFRESH
+        // =========================================================================
+        function getDateFilteredCases() {
+            const today = getTodayISO();
+            if (dateFilterMode === 'ALL') return [...cases];
+            if (dateFilterMode === 'TODAY') return cases.filter(c => c.date === today);
+            return cases.filter(c => c.date === dateFilterMode);
+        }
+
+        function renderSidebar() {
+            const listEl = document.getElementById('sidebar-case-list');
+            const dateSelectEl = document.getElementById('sidebar-date-filter');
+            const today = getTodayISO();
+
+            const uniqueDates = Array.from(new Set(cases.map(c => c.date).filter(Boolean))).sort().reverse();
+            let dateOptionsHtml = `<option value="TODAY">วันนี้ (${formatThaiDate(today)})</option>`;
+            dateOptionsHtml += `<option value="ALL">ทุกวัน (${cases.length} เคส)</option>`;
+            uniqueDates.forEach(d => {
+                if (d !== today) {
+                    const cnt = cases.filter(c => c.date === d).length;
+                    dateOptionsHtml += `<option value="${escapeHtml(d)}">${formatThaiDate(d)} (${cnt})</option>`;
+                }
+            });
+            dateSelectEl.innerHTML = dateOptionsHtml;
+            if (dateFilterMode !== 'TODAY' && dateFilterMode !== 'ALL' && !uniqueDates.includes(dateFilterMode)) {
+                dateFilterMode = 'TODAY';
+            }
+            dateSelectEl.value = dateFilterMode;
+
+            const scopedCases = getDateFilteredCases();
+            document.getElementById('sidebar-case-count').textContent = `${scopedCases.length} เคส`;
+
+            const countsEl = document.getElementById('sidebar-product-counts');
+            const prodMap = {};
+            scopedCases.forEach(c => {
+                prodMap[c.productId] = (prodMap[c.productId] || 0) + 1;
+            });
+            if (scopedCases.length === 0) {
+                countsEl.innerHTML = `<span class="text-[11px] text-slate-400">ยังไม่มีเคสในช่วงที่เลือก</span>`;
+            } else {
+                const allActive = sidebarProductFilter === 'ALL';
+                const filterBtns = [
+                    `<button type="button" onclick="setSidebarProductFilter('ALL')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${allActive ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">ทั้งหมด: ${scopedCases.length}</button>`
+                ];
+                products
+                    .filter(p => prodMap[p.id] > 0)
+                    .forEach(p => {
+                        const isAct = sidebarProductFilter === p.id;
+                        filterBtns.push(`<button type="button" onclick="setSidebarProductFilter('${escapeHtml(p.id)}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${isAct ? 'bg-brand-600 text-white border-brand-600' : 'bg-brand-50 text-brand-800 border-brand-200 hover:bg-brand-100'}">${escapeHtml(p.shortName)}: ${prodMap[p.id]}</button>`);
+                    });
+                countsEl.innerHTML = filterBtns.join('');
+            }
+
+            const filteredCases = scopedCases.filter(c => {
+                if (sidebarProductFilter !== 'ALL' && c.productId !== sidebarProductFilter) return false;
+                if (sidebarSearchQuery) {
+                    const bName = (c.note.doc1.borrowerName || '').toLowerCase();
+                    const gName = (c.note.doc1.gName || '').toLowerCase();
+                    if (!bName.includes(sidebarSearchQuery) && !gName.includes(sidebarSearchQuery)) return false;
+                }
+                return true;
+            });
+
+            if (filteredCases.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 text-xs text-slate-400">
+                        ${scopedCases.length === 0 ? 'ยังไม่มีเคสในช่วงวันที่นี้ กด "+ เพิ่มเคสใหม่" ได้เลย' : 'ไม่พบเคสที่ตรงกับคำค้นหา'}
+                    </div>`;
+                return;
+            }
+
+            let html = '';
+            filteredCases.forEach((c) => {
+                const origIdx = scopedCases.findIndex(x => x.id === c.id);
+                const m = computeCaseMetrics(c);
+                const vCmp = compareVehicleTransferAndRateBook(c);
+                const prod = products.find(p => p.id === c.productId) || products[0];
+                const isActive = c.id === activeCaseId;
+                const name = c.note.doc1.borrowerName.trim() || '(ยังไม่ระบุชื่อผู้กู้)';
+                const custBadge = c.note.doc1.isExistingCustomer
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">★ ลูกค้าเก่า</span>`
+                    : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">ลูกค้าใหม่</span>`;
+                const docBadge = m.missingDocs.length === 0
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ครบ ${m.doneCount}/${m.totalReq}</span>`
+                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">ขาด ${m.missingDocs.length}</span>`;
+                const k3Badge = !m.k3Filled
+                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">ยังไม่ตรวจยอด</span>`
+                    : (m.k3Matches.length > 0
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">รายได้ตรง</span>`
+                        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">รายได้ไม่ตรง</span>`);
+                const vehBadge = vCmp.status === 'match'
+                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">รถตรง</span>`
+                    : (vCmp.status === 'mismatch'
+                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">รถไม่ตรง</span>`
+                        : '');
+
+                html += `
+                    <div onclick="selectCase('${c.id}')" class="cursor-pointer rounded-xl p-2.5 border transition-all ${isActive ? 'bg-brand-50/80 border-brand-500 ring-1 ring-brand-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-1 flex-wrap">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">#${scopedCases.length - origIdx}</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-900 text-white">${escapeHtml(prod.shortName)}</span>
+                                ${custBadge}
+                            </div>
+                            <button type="button" onclick="requestDeleteCase('${c.id}', event)" title="ลบเคส" class="text-slate-400 hover:text-rose-600 p-0.5 rounded cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 mt-1">
+                            <div class="font-bold text-sm text-navy-900 truncate">${escapeHtml(name)}</div>
+                            ${dateFilterMode === 'ALL' ? `<span class="text-[10px] text-slate-400 shrink-0">${formatThaiDate(c.date)}</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                            ${docBadge}
+                            ${k3Badge}
+                            ${vehBadge}
+                        </div>
+                    </div>`;
+            });
+            listEl.innerHTML = html;
+        }
+
         function refreshActiveCaseUI() {
             const c = getActiveCase();
             if (!c) return;
@@ -2779,101 +3014,6 @@
         }
 
         // =========================================================================
-        // SIDEBAR RENDERING (1-DAY ONLY + PRODUCT FILTER + SEARCH)
-        // =========================================================================
-        function renderSidebar() {
-            const listEl = document.getElementById('sidebar-case-list');
-            const todayCases = cases.filter(c => c.date === selectedDate);
-            document.getElementById('sidebar-case-count').textContent = `${todayCases.length} เคส`;
-
-            const countsEl = document.getElementById('sidebar-product-counts');
-            const prodMap = {};
-            todayCases.forEach(c => {
-                prodMap[c.productId] = (prodMap[c.productId] || 0) + 1;
-            });
-            if (todayCases.length === 0) {
-                countsEl.innerHTML = `<span class="text-[11px] text-slate-400">ยังไม่มีเคสวันนี้</span>`;
-            } else {
-                const allActive = sidebarProductFilter === 'ALL';
-                const filterBtns = [
-                    `<button type="button" onclick="setSidebarProductFilter('ALL')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${allActive ? 'bg-navy-900 text-white border-navy-900' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">ทั้งหมด: ${todayCases.length}</button>`
-                ];
-                products
-                    .filter(p => prodMap[p.id] > 0)
-                    .forEach(p => {
-                        const isAct = sidebarProductFilter === p.id;
-                        filterBtns.push(`<button type="button" onclick="setSidebarProductFilter('${escapeHtml(p.id)}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${isAct ? 'bg-brand-600 text-white border-brand-600' : 'bg-brand-50 text-brand-800 border-brand-200 hover:bg-brand-100'}">${escapeHtml(p.shortName)}: ${prodMap[p.id]}</button>`);
-                    });
-                countsEl.innerHTML = filterBtns.join('');
-            }
-
-            const filteredCases = todayCases.filter(c => {
-                if (sidebarProductFilter !== 'ALL' && c.productId !== sidebarProductFilter) return false;
-                if (sidebarSearchQuery) {
-                    const bName = (c.note.doc1.borrowerName || '').toLowerCase();
-                    const gName = (c.note.doc1.gName || '').toLowerCase();
-                    if (!bName.includes(sidebarSearchQuery) && !gName.includes(sidebarSearchQuery)) return false;
-                }
-                return true;
-            });
-
-            if (filteredCases.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-center py-8 px-4 text-xs text-slate-400">
-                        ${todayCases.length === 0 ? `ยังไม่มีเคสในวันนี้ (${formatThaiDate(selectedDate)})` : 'ไม่พบเคสที่ตรงกับคำค้นหา'}
-                    </div>`;
-                return;
-            }
-
-            let html = '';
-            filteredCases.forEach((c) => {
-                const origIdx = todayCases.findIndex(x => x.id === c.id);
-                const m = computeCaseMetrics(c);
-                const vCmp = compareVehicleTransferAndRateBook(c);
-                const prod = products.find(p => p.id === c.productId) || products[0];
-                const isActive = c.id === activeCaseId;
-                const name = c.note.doc1.borrowerName.trim() || '(ยังไม่ระบุชื่อผู้กู้)';
-                const custBadge = c.note.doc1.isExistingCustomer
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">★ ลูกค้าเก่า</span>`
-                    : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">ลูกค้าใหม่</span>`;
-                const docBadge = m.missingDocs.length === 0
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">ครบ ${m.doneCount}/${m.totalReq}</span>`
-                    : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">ขาด ${m.missingDocs.length}</span>`;
-                const k3Badge = !m.k3Filled
-                    ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">ยังไม่ตรวจยอด</span>`
-                    : (m.k3Matches.length > 0
-                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">รายได้ตรง</span>`
-                        : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">รายได้ไม่ตรง</span>`);
-                const vehBadge = vCmp.status === 'match'
-                    ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">รถตรง</span>`
-                    : (vCmp.status === 'mismatch'
-                        ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">รถไม่ตรง</span>`
-                        : '');
-
-                html += `
-                    <div onclick="selectCase('${c.id}')" class="cursor-pointer rounded-xl p-2.5 border transition-all ${isActive ? 'bg-brand-50/80 border-brand-500 ring-1 ring-brand-500 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'}">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-1 flex-wrap">
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">#${todayCases.length - origIdx}</span>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-900 text-white">${escapeHtml(prod.shortName)}</span>
-                                ${custBadge}
-                            </div>
-                            <button type="button" onclick="requestDeleteCase('${c.id}', event)" title="ลบเคส" class="text-slate-400 hover:text-rose-600 p-0.5 rounded cursor-pointer">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                            </button>
-                        </div>
-                        <div class="font-bold text-sm text-navy-900 truncate mt-1">${escapeHtml(name)}</div>
-                        <div class="flex flex-wrap items-center gap-1 mt-1.5">
-                            ${docBadge}
-                            ${k3Badge}
-                            ${vehBadge}
-                        </div>
-                    </div>`;
-            });
-            listEl.innerHTML = html;
-        }
-
-        // =========================================================================
         // TAB 4: VISUAL SUMMARY, VEHICLE COMPARISON & DAILY REPORT GENERATOR
         // =========================================================================
         function buildCaseReportString(c) {
@@ -2902,7 +3042,6 @@
                 lines.push(`ผู้ค้ำ: ${gName} | อาชีพ: ${gEmp} | ตำแหน่ง: ${gPos} | รายได้: ${gInc}`);
             }
 
-            // Income Summary (Hide Statement if Outlier mode is enabled)
             const incParts = [];
             if (cl.outlier) {
                 incParts.push(`ยอดโดด(B23): ${fmtInt(m.out.b23)}`);
@@ -2921,21 +3060,18 @@
 
             lines.push(`รายได้คำนวณ: ${incParts.length ? incParts.join(' | ') : '-'} | ตรวจสอบ: ${k3Text}`);
 
-            // Vehicle Comparison
             const v2Desc = vCmp.v2.hasAny ? `${vCmp.v2.brand || '-'} ${vCmp.v2.model || '-'} ปี ${vCmp.v2.year || '-'} ราคา ${vCmp.v2.price !== null ? fmtInt(vCmp.v2.price) : '-'}` : '-';
             const v5Desc = vCmp.v5.hasAny ? `${vCmp.v5.brand || '-'} ${vCmp.v5.model || '-'} ปี ${vCmp.v5.year || '-'} ราคา ${vCmp.v5.price !== null ? fmtInt(vCmp.v5.price) : '-'}` : '-';
             const vStatusTxt = vCmp.status === 'match' ? 'ตรงกันทุกช่อง' : (vCmp.status === 'mismatch' ? `ไม่ตรง (${vCmp.diffs.join(', ')})` : 'ยังกรอกไม่ครบ 2 ฝั่ง');
             lines.push(`ใบขอโอนเงิน: ${v2Desc}`);
             lines.push(`Rate Book: ${v5Desc} -> [${vStatusTxt}]`);
 
-            // Documents Status
             if (m.missingDocs.length === 0) {
                 lines.push(`เอกสาร: ครบถ้วน (${m.doneCount}/${m.totalReq} รายการ)`);
             } else {
                 lines.push(`เอกสาร: ขาด ${m.missingDocs.length} รายการ (${m.missingDocs.join(', ')})`);
             }
 
-            // Remarks
             if (rem.hasAny) {
                 if (rem.caseRemark) lines.push(`หมายเหตุเคส: ${rem.caseRemark}`);
                 rem.docRemarks.forEach(dr => {
@@ -2956,7 +3092,6 @@
             const n = c.note;
             const cl = c.calc;
 
-            // 1. Visual Case Overview & Doc Badge
             const docBadge = document.getElementById('report-visual-doc-badge');
             if (m.missingDocs.length === 0) {
                 docBadge.textContent = `✓ เอกสารครบ ${m.doneCount}/${m.totalReq}`;
@@ -2973,7 +3108,6 @@
                 <div><span class="text-slate-400 block">รายได้ใบแอป (K3)</span><strong class="text-navy-900">${m.k3Filled ? fmtInt(m.k3Val) + ' บ.' : '-'}</strong></div>
             `;
 
-            // 2. Visual Income Table (Hide Statement rows when Outlier is checked)
             const incomeRows = [];
             if (cl.outlier) {
                 incomeRows.push({ label: 'กรณียอดโดด (B23)', val: m.out.b23, key: 'B23' });
@@ -3003,7 +3137,6 @@
                     </tr>`;
             }).join('');
 
-            // 3. Visual Slip Detail Box
             const slipDetailEl = document.getElementById('report-visual-slip-detail');
             if (m.bSlip.result > 0 || (cl.hasGuarantor && m.h21 > 0)) {
                 slipDetailEl.classList.remove('hidden');
@@ -3021,7 +3154,6 @@
                 slipDetailEl.classList.add('hidden');
             }
 
-            // 4. Dedicated Remarks Card
             const remarkCount = (rem.caseRemark ? 1 : 0) + rem.docRemarks.length;
             document.getElementById('report-visual-remark-count').textContent = `${remarkCount} รายการ`;
             const remContainer = document.getElementById('report-visual-remarks');
@@ -3046,7 +3178,6 @@
                 remContainer.innerHTML = rHtml;
             }
 
-            // 5. Vehicle Comparison Card (Item 2 vs Item 5)
             const vMatchBadge = document.getElementById('report-vehicle-match-badge');
             if (vCmp.status === 'match') {
                 vMatchBadge.textContent = '✓ ตรงกันทั้งหมด';
@@ -3075,20 +3206,21 @@
                     </tr>`;
             }).join('');
 
-            // 6. Current Case Textarea
             document.getElementById('report-case-text').value = buildCaseReportString(c);
 
-            // 7. Daily Summary Dashboard (All Today's Cases)
-            const todayCases = cases.filter(x => x.date === selectedDate);
-            document.getElementById('daily-summary-subtitle').textContent = `ประจำวันที่ ${formatThaiDate(selectedDate)} — รวมทั้งหมด ${todayCases.length} เคส`;
+            const scopedCases = getDateFilteredCases();
+            const periodLabel = dateFilterMode === 'ALL'
+                ? 'ทุกวันที่บันทึกไว้ทั้งหมด'
+                : (dateFilterMode === 'TODAY' ? `ประจำวันที่ ${formatThaiDate(getTodayISO())}` : `ประจำวันที่ ${formatThaiDate(dateFilterMode)}`);
+            document.getElementById('daily-summary-subtitle').textContent = `${periodLabel} — รวมทั้งหมด ${scopedCases.length} เคส`;
 
             const prodCounts = {};
-            todayCases.forEach(x => { prodCounts[x.productId] = (prodCounts[x.productId] || 0) + 1; });
+            scopedCases.forEach(x => { prodCounts[x.productId] = (prodCounts[x.productId] || 0) + 1; });
 
             const kpiHtml = [
                 `<div class="bg-navy-900 text-white rounded-xl p-3.5">
-                    <span class="text-[11px] text-slate-300 font-medium block">เคสรวมทั้งหมดวันนี้</span>
-                    <span class="text-2xl font-bold font-display">${todayCases.length}</span> <span class="text-xs text-slate-300">เคส</span>
+                    <span class="text-[11px] text-slate-300 font-medium block">เคสรวมทั้งหมด</span>
+                    <span class="text-2xl font-bold font-display">${scopedCases.length}</span> <span class="text-xs text-slate-300">เคส</span>
                 </div>`
             ];
             products.forEach(p => {
@@ -3103,9 +3235,8 @@
             });
             document.getElementById('daily-summary-kpis').innerHTML = kpiHtml.join('');
 
-            // Daily Cases Detail List
             const detailListEl = document.getElementById('daily-cases-detail-list');
-            detailListEl.innerHTML = todayCases.map((item, idx) => {
+            detailListEl.innerHTML = scopedCases.map((item, idx) => {
                 const im = computeCaseMetrics(item);
                 const iv = compareVehicleTransferAndRateBook(item);
                 const iprod = products.find(p => p.id === item.productId) || products[0];
@@ -3115,10 +3246,11 @@
                     <div onclick="selectCase('${item.id}')" class="cursor-pointer rounded-xl p-3.5 border transition-all flex flex-wrap items-center justify-between gap-2 ${isAct ? 'bg-brand-50/70 border-brand-400' : 'bg-white border-slate-200 hover:bg-slate-50'}">
                         <div class="space-y-0.5 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-xs font-bold text-slate-500">#${todayCases.length - idx}</span>
+                                <span class="text-xs font-bold text-slate-500">#${scopedCases.length - idx}</span>
                                 <span class="text-xs font-bold px-2 py-0.5 rounded bg-navy-900 text-white">${escapeHtml(iprod.shortName)}</span>
                                 <span class="font-bold text-sm text-navy-900">${escapeHtml(iname)}</span>
                                 <span class="text-[11px] font-semibold ${item.note.doc1.isExistingCustomer ? 'text-purple-700' : 'text-slate-500'}">(${item.note.doc1.isExistingCustomer ? 'ลูกค้าเก่า' : 'ลูกค้าใหม่'})</span>
+                                <span class="text-[11px] text-slate-400">• ${formatThaiDate(item.date)}</span>
                             </div>
                             <div class="text-xs text-slate-500">
                                 เอกสาร: ${im.missingDocs.length === 0 ? 'ครบถ้วน' : 'ขาด ' + im.missingDocs.join(', ')}
@@ -3131,15 +3263,14 @@
                     </div>`;
             }).join('');
 
-            // Daily Copyable Text
             const dailyLines = [];
-            dailyLines.push(`สรุปงานวิเคราะห์สินเชื่อประจำวันที่ ${formatThaiDate(selectedDate)}`);
-            dailyLines.push(`รวมทั้งหมด: ${todayCases.length} เคส`);
+            dailyLines.push(`สรุปงานวิเคราะห์สินเชื่อ (${periodLabel})`);
+            dailyLines.push(`รวมทั้งหมด: ${scopedCases.length} เคส`);
             const prodSummaryParts = products.filter(p => prodCounts[p.id] > 0).map(p => `${p.name}: ${prodCounts[p.id]} เคส`);
             if (prodSummaryParts.length) dailyLines.push(`แยกตาม Product: ${prodSummaryParts.join(' | ')}`);
             dailyLines.push('');
-            todayCases.forEach((item, idx) => {
-                dailyLines.push(`--- เคสที่ ${todayCases.length - idx} ---`);
+            scopedCases.forEach((item, idx) => {
+                dailyLines.push(`--- เคสที่ ${scopedCases.length - idx} ---`);
                 dailyLines.push(buildCaseReportString(item));
                 dailyLines.push('');
             });
@@ -3147,8 +3278,176 @@
         }
 
         // =========================================================================
-        // CLIPBOARD, SAMPLES, TABS & UTILITIES
+        // SYNC MODAL, ROOM HANDLERS, BACKUP & CLIPBOARD UTILITIES
         // =========================================================================
+        function openSyncModal() {
+            document.getElementById('workspace-room-input').value = currentWorkspaceId;
+            document.getElementById('sync-modal').classList.remove('hidden');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('sync-modal').classList.add('hidden');
+        }
+
+        function changeWorkspaceRoom() {
+            const raw = document.getElementById('workspace-room-input').value;
+            const nextRoom = sanitizeRoomId(raw);
+            currentWorkspaceId = nextRoom;
+            try {
+                window.location.hash = `room=${encodeURIComponent(currentWorkspaceId)}`;
+            } catch (_) {}
+            updateCloudStatus('connecting', 'กำลังสลับห้องซิงก์...');
+            if (currentUser && fbDb) {
+                attachFirestoreListeners();
+            } else {
+                initFirebaseAndSync();
+            }
+            closeSyncModal();
+            showToast(`เชื่อมต่อห้องซิงก์ "${currentWorkspaceId}" แล้ว`);
+        }
+
+        function copyMobileShareLink() {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const params = new URLSearchParams();
+            params.set('room', currentWorkspaceId);
+            if (runtimeCustomConfig && typeof __firebase_config === 'undefined') {
+                try {
+                    params.set('cfg', encodeUtf8Base64(JSON.stringify(runtimeCustomConfig)));
+                } catch (_) {}
+            }
+            const shareUrl = `${baseUrl}#${params.toString()}`;
+            copyTextToClipboard(shareUrl, 'คัดลอกลิงก์เปิดบนมือถือแล้ว ส่งเข้า LINE/แชทเพื่อเปิดบนมือถือได้เลย');
+        }
+
+        function applyCustomFirebaseConfig() {
+            const raw = (document.getElementById('custom-cloud-config-input').value || '').trim();
+            if (!raw) {
+                showToast('กรุณาวาง JSON Config ก่อนบันทึก');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    showToast('Config ไม่ครบถ้วน (ต้องมี apiKey และ projectId)');
+                    return;
+                }
+                runtimeCustomConfig = parsed;
+                initFirebaseAndSync();
+                showToast('บันทึกการเชื่อมต่อ Cloud เรียบร้อย');
+            } catch (_) {
+                showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+            }
+        }
+
+        function exportTodayJson() {
+            const payload = {
+                savedDate: getTodayISO(),
+                updatedAt: Date.now(),
+                products,
+                cases,
+                activeCaseId
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `เคสวิเคราะห์สินเชื่อ_${getTodayISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย');
+        }
+
+        function triggerImportTodayJson() {
+            const input = document.getElementById('import-json-input');
+            input.value = '';
+            input.click();
+        }
+
+        function importTodayJson(ev) {
+            const file = ev.target.files && ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.cases) || parsed.cases.length === 0) {
+                        showToast('ไม่พบรายการเคสในไฟล์นี้');
+                        return;
+                    }
+                    if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+                        products = parsed.products;
+                        saveProductsToCloud();
+                    }
+                    parsed.cases.forEach(item => {
+                        if (!item.createdAt) item.createdAt = Date.now();
+                        const idx = cases.findIndex(x => x.id === item.id);
+                        if (idx >= 0) cases[idx] = item;
+                        else cases.unshift(item);
+                        saveCaseToCloud(item, true);
+                    });
+                    activeCaseId = cases[0].id;
+                    renderProductPills();
+                    loadCaseIntoUI(getActiveCase(), false);
+                    renderSidebar();
+                    closeSyncModal();
+                    showToast(`นำเข้าและซิงก์ข้อมูลเรียบร้อย (${parsed.cases.length} เคส)`);
+                } catch (_) {
+                    showToast('ไฟล์ไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่สำรองจากระบบนี้');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function createEmptyRows() {
+            return DEFAULT_MONTHS.map(m => ({ month: m, mid: '', end: '', sal: '', o50: '', o100: '' }));
+        }
+
+        function createCaseObject(dateStr, productId = 'p20_buy') {
+            const prod = products.find(p => p.id === productId) || products[0];
+            const now = Date.now();
+            return {
+                id: 'case_' + now + '_' + Math.random().toString(36).slice(2, 6),
+                createdAt: now,
+                updatedAt: now,
+                date: dateStr || getTodayISO(),
+                productId: prod.id,
+                requiredDocs: [...prod.requiredDocs],
+                note: {
+                    doc1: {
+                        has: false, isExistingCustomer: false,
+                        borrowerName: '', empStatus: '', empStatusOther: '', position: '', appIncome: '',
+                        hasGuarantor: false, gName: '', gEmpStatus: '', gEmpStatusOther: '', gPosition: '', gIncome: ''
+                    },
+                    doc2: { has: false, brand: '', brandOther: '', model: '', modelOther: '', year: '', yearOther: '', price: '' },
+                    doc3: { has: false, remark: '' },
+                    doc4: { has: false, remark: '' },
+                    doc5: { has: false, brand: '', brandOther: '', model: '', modelOther: '', year: '', yearOther: '', price: '' },
+                    doc6: { has: false, remark: '' },
+                    doc7: { has: false, remark: '' },
+                    doc8: { hasCarPhoto: false, hasChassisPhoto: false, remark: '' },
+                    doc9: { has: false, remark: '' },
+                    extraNote: ''
+                },
+                calc: {
+                    paymentMode: 1,
+                    hasGuarantor: false,
+                    ncb: false,
+                    outlier: false,
+                    k3: '',
+                    bRows: createEmptyRows(),
+                    gRows: createEmptyRows(),
+                    bSlip: { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' },
+                    gSlip: { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' }
+                }
+            };
+        }
+
+        function getActiveCase() {
+            return cases.find(c => c.id === activeCaseId) || null;
+        }
+
         function copyTextToClipboard(text, msg) {
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -3173,7 +3472,7 @@
 
         function copyDailySummaryReport() {
             const txt = document.getElementById('report-daily-text').value;
-            copyTextToClipboard(txt, 'คัดลอกสรุปเคสทั้งวันแล้ว');
+            copyTextToClipboard(txt, 'คัดลอกสรุปเคสทั้งหมดแล้ว');
         }
 
         function loadSampleIntoCurrentCase() {
@@ -3195,10 +3494,10 @@
             c.note.doc9 = { has: true, remark: '' };
             c.note.extraNote = 'เอกสารครบถ้วน ผ่านเกณฑ์เบื้องต้น';
             c.calc.k3 = '15737';
-            c.calc.bSlip = { date: selectedDate, base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
-            saveTodayToStorage();
+            c.calc.bSlip = { date: c.date || getTodayISO(), base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
+            saveCaseToCloud(c, true);
             renderProductPills();
-            loadCaseIntoUI(c);
+            loadCaseIntoUI(c, false);
             renderSidebar();
             showToast('โหลดข้อมูลตัวอย่างลงเคสนี้แล้ว');
         }
@@ -3206,11 +3505,11 @@
         function loadSlipSample() {
             const c = getActiveCase();
             if (!c) return;
-            c.calc.bSlip = { date: selectedDate, base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
+            c.calc.bSlip = { date: c.date || getTodayISO(), base: '12527', total: '18773', net: '18060', exp: '', o50: '', o100: '1600', hasBonus: false, bonus: '' };
             c.calc.k3 = '15737';
             c.note.doc1.appIncome = '15737';
-            saveTodayToStorage();
-            loadCaseIntoUI(c);
+            saveCaseToCloud(c, true);
+            loadCaseIntoUI(c, false);
             renderSidebar();
             showToast('โหลดตัวอย่างสลิป (15,737) แล้ว');
         }
@@ -3220,8 +3519,8 @@
             if (!c) return;
             c.calc.bSlip = { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' };
             c.calc.gSlip = { date: '', base: '', total: '', net: '', exp: '', o50: '', o100: '', hasBonus: false, bonus: '' };
-            saveTodayToStorage();
-            loadCaseIntoUI(c);
+            saveCaseToCloud(c, true);
+            loadCaseIntoUI(c, false);
             renderSidebar();
             showToast('ล้างค่าสลิปเงินเดือนแล้ว');
         }
@@ -3261,6 +3560,56 @@
                 setTimeout(() => el.classList.add('hidden'), 300);
             }, 2400);
         }
+
+        // Expose functions globally for inline HTML event handlers inside module scope
+        Object.assign(window, {
+            handleLogin,
+            toggleLoginPasswordVisibility,
+            logoutUser,
+            toggleMobileSidebar,
+            openSyncModal,
+            closeSyncModal,
+            changeWorkspaceRoom,
+            copyMobileShareLink,
+            applyCustomFirebaseConfig,
+            exportTodayJson,
+            triggerImportTodayJson,
+            importTodayJson,
+            openProductConfigModal,
+            closeProductConfigModal,
+            addNewProduct,
+            toggleProductTemplateDoc,
+            requestClearSession,
+            closeConfirmModal,
+            createNewCase,
+            selectCase,
+            requestDeleteCase,
+            onSidebarDateFilterChange,
+            onSidebarSearch,
+            setSidebarProductFilter,
+            loadSampleIntoCurrentCase,
+            copyCurrentCaseReport,
+            copyDailySummaryReport,
+            syncK3FromHeader,
+            syncK3FromNote,
+            switchTab,
+            checkAllRequiredDocs,
+            updateNoteField,
+            toggleCaseDocRequired,
+            setCustomerType,
+            syncGuarantorAll,
+            onVehicleBrandChange,
+            onVehicleModelChange,
+            onVehicleYearChange,
+            copyVehicleFromTransferToRateBook,
+            updateExtraNote,
+            setPaymentMode,
+            onCalcToggleChange,
+            onStmtInput,
+            loadSlipSample,
+            clearSlipInputs,
+            saveSlipAndRecalc
+        });
     </script>
 </body>
 </html>
