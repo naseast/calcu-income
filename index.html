@@ -337,13 +337,11 @@
                                 <label class="block text-xs font-bold text-blue-800 mb-1">ประเภทสินเชื่อ (Product)</label>
                                 <select id="cust-product" onchange="handleProductChange(this.value)"
                                     class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-blue-200 bg-blue-50/50 text-blue-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                    <option value="สินเชื่อส่วนบุคคล / บัตรกดเงินสด">สินเชื่อส่วนบุคคล / บัตรกดเงินสด</option>
-                                    <option value="สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ">สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ</option>
-                                    <option value="สินเชื่อบ้าน / รีไฟแนนซ์">สินเชื่อบ้าน / รีไฟแนนซ์</option>
-                                    <option value="สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์">สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์</option>
-                                    <option value="อื่นๆ (ระบุเอง)">Product อื่นๆ (ระบุเอง)</option>
+                                    <option value="Product 20 (จำนำทะเบียนรถ)">Product 20 (จำนำทะเบียนรถ)</option>
+                                    <option value="Product 65 (สินเชื่อส่วนบุคคล)">Product 65 (สินเชื่อส่วนบุคคล)</option>
+                                    <option value="Product อื่นๆ (ระบุเอง)">Product อื่นๆ (ระบุเอง)</option>
                                 </select>
-                                <input type="text" id="cust-product-custom" oninput="handleFieldChange()" placeholder="ระบุชื่อ Product อื่นๆ..."
+                                <input type="text" id="cust-product-custom" oninput="handleFieldChange()" placeholder="ระบุรหัส / ชื่อ Product เช่น Product 10, 30..."
                                     class="hidden mt-1.5 w-full px-3 py-1.5 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
                         </div>
@@ -975,7 +973,7 @@
                 name: '',
                 ref: '',
                 job: '',
-                product: 'สินเชื่อส่วนบุคคล / บัตรกดเงินสด',
+                product: 'Product 20 (จำนำทะเบียนรถ)',
                 productCustom: '',
                 calcMode: 'monthly',
                 dailyRate: '',
@@ -1010,9 +1008,9 @@
 
             const prodSelect = document.getElementById('cust-product');
             const prodCustom = document.getElementById('cust-product-custom');
-            prodSelect.value = c.product || 'สินเชื่อส่วนบุคคล / บัตรกดเงินสด';
+            prodSelect.value = c.product || 'Product 20 (จำนำทะเบียนรถ)';
             prodCustom.value = c.productCustom || '';
-            if (prodSelect.value === 'อื่นๆ (ระบุเอง)') {
+            if (prodSelect.value === 'Product อื่นๆ (ระบุเอง)') {
                 prodCustom.classList.remove('hidden');
             } else {
                 prodCustom.classList.add('hidden');
@@ -1197,7 +1195,7 @@
 
         function handleProductChange(val) {
             const customInput = document.getElementById('cust-product-custom');
-            if (val === 'อื่นๆ (ระบุเอง)') {
+            if (val === 'Product อื่นๆ (ระบุเอง)') {
                 customInput.classList.remove('hidden');
                 customInput.focus();
             } else {
@@ -1208,44 +1206,32 @@
         }
 
         const PRODUCT_QUICK_TAGS_MAP = {
-            'สินเชื่อส่วนบุคคล / บัตรกดเงินสด': [
-                '• ตรวจสอบ Statement ย้อนหลัง 6 เดือน สอดคล้องกับรายได้จริง',
-                '• สลิปเงินเดือน / หนังสือรับรองเงินเดือน ครบถ้วนถูกต้อง',
-                '• ประวัติการชำระหนี้เดิมปกติ ไม่มียอดค้างชำระ (NCB ปกติ)',
-                '• วัตถุประสงค์: ใช้จ่ายอุปโภคบริโภค / หมุนเวียนส่วนบุคคล'
+            'Product 20 (จำนำทะเบียนรถ)': [
+                '• [Product 20] เล่มทะเบียนตัวจริงครบถ้วน ชื่อผู้ถือกรรมสิทธิ์ตรงกับผู้ขอสินเชื่อ',
+                '• [Product 20] ตรวจสภาพรถ / เลขตัวถัง / เลขเครื่องยนต์ ตรงตามเล่มทะเบียน',
+                '• [Product 20] ประเมินราคารถยนต์ / รถจักรยานยนต์ และวงเงินตามเกณฑ์เรียบร้อย',
+                '• [Product 20] ตรวจสอบ Statement และรายได้สอดคล้องกับค่างวดผ่อนชำระ'
             ],
-            'สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ': [
-                '• เล่มทะเบียนตัวจริงครบถ้วน ชื่อผู้ถือกรรมสิทธิ์ตรงกับผู้ขอสินเชื่อ',
-                '• ตรวจสภาพรถ / เลขตัวถัง / เลขเครื่องยนต์ ตรงตามเล่มทะเบียน',
-                '• ประเมินราคาหลักประกันรถยนต์ / รถจักรยานยนต์ เรียบร้อย',
-                '• มีความสามารถในการผ่อนชำระค่างวดรถตามเกณฑ์'
+            'Product 65 (สินเชื่อส่วนบุคคล)': [
+                '• [Product 65] ตรวจสอบ Statement ย้อนหลัง 6 เดือน สอดคล้องกับรายได้จริง',
+                '• [Product 65] สลิปเงินเดือน / หนังสือรับรองเงินเดือน / เอกสารรายได้ครบถ้วน',
+                '• [Product 65] ตรวจสอบภาระหนี้และประวัติการชำระเงิน (NCB) ผ่านเกณฑ์',
+                '• [Product 65] ยืนยันเบอร์ติดต่อ / ที่อยู่ปัจจุบัน / สถานที่ทำงานเรียบร้อย'
             ],
-            'สินเชื่อบ้าน / รีไฟแนนซ์': [
-                '• เอกสารโฉนดที่ดิน / ราคาประเมินหลักทรัพย์ เรียบร้อย',
-                '• ผ่อนชำระสินเชื่อเดิมตรงเวลาต่อเนื่องเกิน 12-36 เดือน',
-                '• กู้ร่วมกับคู่สมรส / บุคคลในครอบครัว รายได้รวมผ่านเกณฑ์',
-                '• วัตถุประสงค์: ซื้อที่อยู่อาศัย / รีไฟแนนซ์ลดดอกเบี้ย'
-            ],
-            'สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์': [
-                '• หน้าร้าน / กิจการเปิดดำเนินการจริง มีลูกค้าหมุนเวียนต่อเนื่อง',
-                '• บิลซื้อ-ขาย / รายรับรายจ่ายประจำวัน สอดคล้องกับยอดเดินบัญชี',
-                '• อายุกิจการเกิน 1 ปี มีทำเลที่ตั้งชัดเจนตรวจสอบได้',
-                '• วัตถุประสงค์: เสริมสภาพคล่องหมุนเวียนในกิจการ / สต๊อกสินค้า'
-            ],
-            'อื่นๆ (ระบุเอง)': [
+            'Product อื่นๆ (ระบุเอง)': [
                 '• ตรวจสอบเอกสารแสดงรายได้และ Statement ย้อนหลังครบถ้วน',
-                '• ข้อมูลการติดต่อและที่อยู่ปัจจุบันชัดเจน',
+                '• ข้อมูลการติดต่อ ที่อยู่ปัจจุบัน และอาชีพชัดเจนตรวจสอบได้',
                 '• ประวัติการชำระหนี้ปกติ ไม่มีประวัติเสียหาย',
-                '• สรุปความเห็นเจ้าหน้าที่สินเชื่อ: เห็นควรอนุมัติตามวงเงิน'
+                '• สรุปความเห็นเจ้าหน้าที่สินเชื่อ: เห็นควรพิจารณาตามวงเงิน'
             ]
         };
 
         function renderProductQuickTags(productName) {
             const container = document.getElementById('product-quick-tags');
             if (!container) return;
-            const tags = PRODUCT_QUICK_TAGS_MAP[productName] || PRODUCT_QUICK_TAGS_MAP['อื่นๆ (ระบุเอง)'];
+            const tags = PRODUCT_QUICK_TAGS_MAP[productName] || PRODUCT_QUICK_TAGS_MAP['Product อื่นๆ (ระบุเอง)'];
             container.innerHTML = tags.map(t => {
-                const shortLabel = t.replace(/^•\s*/, '').slice(0, 34) + (t.length > 36 ? '...' : '');
+                const shortLabel = t.replace(/^•\s*/, '').slice(0, 38) + (t.length > 40 ? '...' : '');
                 return `<button type="button" onclick="appendNoteSnippet('${escapeHtml(t)}')"
                     class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200/70 text-[11px] font-semibold text-blue-800 transition">+ ${escapeHtml(shortLabel)}</button>`;
             }).join('');
@@ -1280,7 +1266,7 @@
                 const isActive = c.id === activeCaseId;
                 const displayName = c.name ? escapeHtml(c.name) : 'ลูกค้าใหม่ (ยังไม่ระบุชื่อ)';
                 const displayRef = c.ref ? escapeHtml(c.ref) : 'ไม่ระบุเลขสัญญา';
-                const prodLabel = c.product === 'อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || '');
+                const prodLabel = c.product === 'Product อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || '');
                 return `
                     <div onclick="loadCaseIntoEditor('${c.id}')"
                         class="p-3 rounded-2xl border cursor-pointer transition ${
@@ -1306,7 +1292,7 @@
             if (!c) return;
             const name = c.name || 'ลูกค้า';
             const job = c.job || 'ไม่ระบุอาชีพ';
-            const product = c.product === 'อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || 'สินเชื่อทั่วไป');
+            const product = c.product === 'Product อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || 'Product 20');
             const totalInc = document.getElementById('total-income-display').textContent;
             const totalExp = document.getElementById('total-expense-display').textContent;
             const netInc = document.getElementById('net-income-display').textContent;
