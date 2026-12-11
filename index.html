@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบคำนวณรายได้และจดโน้ตวิเคราะห์สินเชื่อ (Zero-Knowledge Security)</title>
+    <title>ระบบคำนวณรายได้และวิเคราะห์สินเชื่อ | Zero-Knowledge Security</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Sarabun & Inter -->
+    <!-- Google Fonts: Prompt & Sarabun -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -17,14 +17,14 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Sarabun', 'Inter', 'sans-serif'],
-                        num: ['Inter', 'Sarabun', 'sans-serif'],
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
                     },
                     colors: {
                         navy: {
                             800: '#1e293b',
                             900: '#0f172a',
-                            950: '#090d16',
+                            950: '#020617',
                         }
                     }
                 }
@@ -33,20 +33,27 @@
     </script>
     <style>
         body {
-            font-family: 'Sarabun', 'Inter', sans-serif;
+            font-family: 'Sarabun', sans-serif;
             background-color: #f1f5f9;
-            color: #0f172a;
         }
-        .font-num {
-            font-family: 'Inter', 'Sarabun', sans-serif;
-            font-variant-numeric: tabular-nums;
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
         }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f8fafc;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
@@ -55,462 +62,480 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        .doc-tab-active {
-            background-color: #0f172a;
-            color: #ffffff;
-            border-color: #0f172a;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
-        }
         @media print {
-            .no-print { display: none !important; }
-            body { background-color: #ffffff !important; }
-            .print-full { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
 
-    <!-- ==================== SECURITY AUTH & ZERO-KNOWLEDGE SCREEN ==================== -->
-    <div id="auth-screen" class="fixed inset-0 z-50 bg-navy-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full p-6 sm:p-8 my-auto">
-            <div class="flex flex-col items-center text-center mb-6">
-                <div class="w-14 h-14 rounded-2xl bg-navy-900 text-blue-400 flex items-center justify-center shadow-lg mb-3">
-                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+    <!-- ==================== 1. AUTHENTICATION & ZERO-KNOWLEDGE VAULT GATE ==================== -->
+    <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
+            <!-- Header -->
+            <div class="bg-navy-900 text-white px-6 py-6 text-center relative overflow-hidden">
+                <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center mx-auto mb-3 text-blue-400">
+                    <i data-lucide="shield-check" class="w-6 h-6"></i>
                 </div>
-                <h1 class="text-xl font-extrabold text-slate-900">ระบบคำนวณรายได้และวิเคราะห์สินเชื่อ</h1>
-                <p class="text-xs text-slate-500 mt-1">ระบบเข้ารหัสข้อมูล 2 ชั้นแบบ Zero-Knowledge — แยกบัญชีอิสระ</p>
+                <h1 class="text-lg font-bold tracking-tight">ระบบคำนวณรายได้และวิเคราะห์สินเชื่อ</h1>
+                <p class="text-xs text-slate-300 mt-1">Zero-Knowledge AES-256 Encryption • แยกบัญชีอิสระ</p>
             </div>
 
-            <!-- Auth Mode Switch -->
-            <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl mb-5">
-                <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all">
-                    เข้าสู่ระบบ (Login)
-                </button>
-                <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
-                    สมัครสมาชิกใหม่ (Register)
-                </button>
-            </div>
-
-            <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
-
-            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">อีเมลผู้ใช้งาน (Email)</label>
-                    <input type="email" id="auth-email" required autocomplete="email" placeholder="example@domain.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่านบัญชี (Password)</label>
-                    <div class="relative">
-                        <input type="password" id="auth-password" required minlength="8" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร" class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none">
-                        <button type="button" onclick="toggleInputVisibility('auth-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="auth-confirm-group" class="hidden">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านอีกครั้ง (Confirm Password)</label>
-                    <input type="password" id="auth-password-confirm" minlength="8" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านเดิมอีกครั้ง" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">รหัสลับชั้นที่ 2 (Secret Vault PIN — แยกจากรหัสผ่านบัญชี)</label>
-                    <div class="relative">
-                        <input type="password" id="auth-vault-pin" required minlength="4" placeholder="ตั้งหรือกรอกรหัสลับส่วนตัว (เช่น 6 หลัก)" class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:border-emerald-600 outline-none">
-                        <button type="button" onclick="toggleInputVisibility('auth-vault-pin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-500 mt-1">* ใช้ผสมเป็นกุญแจเข้ารหัส AES-256 (Zero-Knowledge) แม้รู้รหัสผ่านอีเมลก็ถอดรหัสไม่ได้หากไม่รู้รหัสลับนี้</p>
-                </div>
-
-                <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
-                    <i data-lucide="lock" class="w-4 h-4"></i>
-                    <span id="auth-submit-label">เข้าสู่ระบบ</span>
-                </button>
-            </form>
-
-            <div class="mt-5 pt-4 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
-                <p class="font-bold text-slate-700">ระบบป้องกันข้อมูลรั่วไหล 2 ชั้น (Zero-Knowledge):</p>
-                <p>• <b>ชั้นที่ 1:</b> ยืนยันตัวตนด้วยอีเมล + รหัสผ่าน แยกฐานข้อมูลอิสระ</p>
-                <p>• <b>ชั้นที่ 2:</b> เข้ารหัส AES-GCM 256-bit ด้วยรหัสผ่าน + รหัสลับส่วนตัว</p>
-                <p>• ล็อกหน้าจออัตโนมัติใน 5 นาที &amp; ลบข้อมูลเก่าอัตโนมัติตามกำหนด</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== QUICK LOCK OVERLAY (RAM WIPE) ==================== -->
-    <div id="lock-overlay" class="hidden fixed inset-0 z-50 bg-navy-950/95 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3">
-                <i data-lucide="lock" class="w-6 h-6"></i>
-            </div>
-            <h2 class="text-lg font-extrabold text-slate-900">ล็อกหน้าจอเพื่อความปลอดภัย</h2>
-            <p class="text-xs text-slate-500 mt-1 mb-4">ข้อมูลลูกค้าทั้งหมดถูกล้างออกจาก RAM ชั่วคราวแล้ว กรอกรหัสลับชั้นที่ 2 เพื่อปลดล็อก</p>
-            <div id="unlock-error-box" class="hidden mb-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
-            <form onsubmit="handleUnlockSubmit(event)" class="space-y-3">
-                <input type="password" id="unlock-pin-input" required placeholder="กรอกรหัสลับชั้นที่ 2 (Secret Vault PIN)" class="w-full px-3.5 py-2.5 text-sm text-center font-bold rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition-all">
-                    ปลดล็อกและถอดรหัสข้อมูล
-                </button>
-                <button type="button" onclick="logoutUser()" class="w-full py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 transition-all">
-                    ออกจากระบบ (Sign Out)
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== TOP HEADER BAR ==================== -->
-    <header class="bg-navy-900 text-white shadow-md sticky top-0 z-30 no-print">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-blue-600/20 border border-blue-500/40 p-2 rounded-xl text-blue-400">
-                    <i data-lucide="calculator" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">ระบบคำนวณรายได้และจดโน้ตวิเคราะห์สินเชื่อ</h1>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            <i data-lucide="shield-check" class="w-3 h-3"></i> Zero-Knowledge AES-256
-                        </span>
-                    </div>
-                    <p id="header-user-email" class="text-[11px] text-slate-400">กำลังตรวจสอบสิทธิ์ผู้ใช้งาน...</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2 flex-wrap">
-                <div id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-emerald-300">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="sync-status-text">ซิงก์ Cloud เข้ารหัสพร้อมใช้</span>
-                </div>
-
-                <button type="button" onclick="lockScreenNow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 text-xs font-bold transition-all" title="ล็อกหน้าจอและล้างข้อมูลจาก RAM ทันที">
-                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                    <span>ล็อกหน้าจอ</span>
-                </button>
-
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition-all">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                    <span class="hidden sm:inline">พิมพ์ / PDF</span>
-                </button>
-
-                <button type="button" onclick="logoutUser()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-200 border border-rose-500/30 text-xs font-bold transition-all">
-                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-                    <span>ออกจากระบบ</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ==================== MAIN WORKSPACE ==================== -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-            <!-- ==================== LEFT SIDEBAR: CASE LIST & RETENTION ==================== -->
-            <aside class="lg:col-span-3 space-y-4 no-print">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="folder-kanban" class="w-4 h-4 text-blue-600"></i>
-                            <span>รายการเคสลูกค้า</span>
-                        </h2>
-                        <span id="case-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-num">0 เคส</span>
-                    </div>
-
-                    <button type="button" onclick="createNewCase()" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 mb-3">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>สร้างเคสลูกค้าใหม่</span>
+            <!-- Tabs -->
+            <div class="p-6">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-5">
+                    <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-xs font-bold rounded-xl bg-white text-navy-900 shadow-sm transition">
+                        เข้าสู่ระบบ (Login)
                     </button>
+                    <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition">
+                        สมัครสมาชิกใหม่ (Register)
+                    </button>
+                </div>
 
-                    <div id="case-list-container" class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                        <!-- Case cards injected by JS -->
+                <!-- Error / Status Box -->
+                <div id="auth-error" class="hidden mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium leading-relaxed"></div>
+
+                <!-- Form -->
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">อีเมลผู้ใช้งาน (Email)</label>
+                        <input type="email" id="auth-email" required autocomplete="email" placeholder="name@example.com"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                     </div>
-                </div>
 
-                <!-- Auto-Purge Retention Policy -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5 mb-2">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
-                        <span>ทำลายข้อมูลเก่าอัตโนมัติ (Auto-Purge)</span>
-                    </h3>
-                    <select id="retention-policy-select" onchange="updateRetentionPolicy(this.value)" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-slate-50 focus:bg-white outline-none">
-                        <option value="1">ลบเคสเก่าอัตโนมัติเมื่อข้ามวัน (1 วัน)</option>
-                        <option value="7" selected>เก็บสูงสุด 7 วัน (แนะนำ)</option>
-                        <option value="30">เก็บสูงสุด 30 วัน</option>
-                        <option value="0">ไม่ลบอัตโนมัติ (ลบเองเท่านั้น)</option>
-                    </select>
-                    <p class="text-[11px] text-slate-500 mt-1.5">ลดความเสี่ยงข้อมูลค้างบน Cloud เกินความจำเป็น</p>
-                </div>
-            </aside>
-
-            <!-- ==================== CENTER COLUMN: INCOME CALCULATOR ==================== -->
-            <section class="lg:col-span-5 space-y-4">
-                <!-- Case Name & Quick Summary Card -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
-                        <div class="flex-1">
-                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">ชื่อเคส / ชื่อลูกค้า (เฉพาะในระบบ)</label>
-                            <input type="text" id="active-case-name" oninput="updateActiveCaseName(this.value)" placeholder="ระบุชื่อลูกค้าหรือรหัสเคส..." class="w-full text-base font-extrabold text-slate-900 bg-slate-50 hover:bg-slate-100 focus:bg-white px-3 py-1.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none transition-all">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">รหัสผ่านบัญชี (Password)</label>
+                        <div class="relative">
+                            <input type="password" id="auth-password" required minlength="8" autocomplete="current-password" placeholder="อย่างน้อย 8 ตัวอักษร"
+                                class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <button type="button" onclick="toggleInputVisibility('auth-password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Income Calculation Mode Tabs -->
-                    <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4 no-print">
-                        <button type="button" id="mode-btn-salary" onclick="switchCalcMode('salary')" class="py-2 px-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all">
-                            1. พนักงานประจำ
-                        </button>
-                        <button type="button" id="mode-btn-business" onclick="switchCalcMode('business')" class="py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
-                            2. กิจการ / ค้าขาย
-                        </button>
-                        <button type="button" id="mode-btn-freelance" onclick="switchCalcMode('freelance')" class="py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
-                            3. อาชีพอิสระ / ขับรถ
-                        </button>
+                    <div id="confirm-password-group" class="hidden">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านอีกครั้ง (Confirm Password)</label>
+                        <div class="relative">
+                            <input type="password" id="auth-password-confirm" minlength="8" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านเดิมอีกครั้ง"
+                                class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                            <button type="button" onclick="toggleInputVisibility('auth-password-confirm')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- MODE 1: SALARY -->
-                    <div id="calc-panel-salary" class="space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="pt-1">
+                        <label class="block text-xs font-bold text-emerald-800 mb-1">รหัสลับชั้นที่ 2 (Secret Vault PIN — แยกจากรหัสผ่านบัญชี)</label>
+                        <div class="relative">
+                            <input type="password" id="auth-vault-pin" required minlength="4" placeholder="ตั้งหรือกรอกรหัสลับส่วนตัว (เช่น PIN 4-8 หลัก)"
+                                class="w-full px-3.5 py-2.5 pr-10 text-sm rounded-xl border border-emerald-300 bg-emerald-50/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                            <button type="button" onclick="toggleInputVisibility('auth-vault-pin')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-snug">
+                            * ใช้ผสมเป็นกุญแจเข้ารหัส AES-256 (Zero-Knowledge) แม้รู้รหัสผ่านอีเมลก็ถอดรหัสไม่ได้หากไม่รู้รหัสลับนี้
+                        </p>
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="w-full py-3 mt-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-2xl shadow-lg shadow-blue-600/20 transition flex items-center justify-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <span id="auth-submit-text">เข้าสู่ระบบและปลดล็อกข้อมูล</span>
+                    </button>
+                </form>
+
+                <!-- Security Info Box -->
+                <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
+                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        ระบบป้องกันข้อมูลรั่วไหล 2 ชั้น (Zero-Knowledge):
+                    </div>
+                    <p>• <strong>ชั้นที่ 1:</strong> ยืนยันตัวตนด้วยอีเมล + รหัสผ่าน แยกฐานข้อมูลอิสระ</p>
+                    <p>• <strong>ชั้นที่ 2:</strong> เข้ารหัส AES-GCM 256-bit ด้วยรหัสผ่าน + รหัสลับส่วนตัว</p>
+                    <p>• <strong>ล็อกหน้าจออัตโนมัติใน 5 นาที</strong> & ล้างข้อมูลออกจาก RAM ทันทีที่ล็อก</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. LOCK SCREEN OVERLAY (RAM WIPE PROTECTION) ==================== -->
+    <div id="lock-screen" class="hidden fixed inset-0 z-50 bg-navy-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 text-center border border-slate-200">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">ล็อกหน้าจอเพื่อความปลอดภัย</h2>
+            <p class="text-xs text-slate-500 mt-1">ข้อมูลลูกค้าทั้งหมดถูกล้างออกจากหน่วยความจำ RAM ชั่วคราวแล้ว</p>
+            <div id="lock-user-email" class="mt-2 inline-block px-3 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-700"></div>
+
+            <div id="unlock-error" class="hidden mt-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+            <form onsubmit="handleUnlockScreen(event)" class="mt-4 space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">กรอกรหัสลับชั้นที่ 2 (Secret Vault PIN) เพื่อปลดล็อก</label>
+                    <input type="password" id="unlock-pin-input" required placeholder="กรอกรหัสลับชั้นที่ 2"
+                        class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm rounded-xl shadow transition">
+                    ปลดล็อกและโหลดข้อมูล
+                </button>
+                <button type="button" onclick="logoutUser()" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition">
+                    ออกจากระบบทั้งหมด
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 3. MAIN APPLICATION ==================== -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col">
+        <!-- Top Navigation Bar -->
+        <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md no-print">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="calculator" class="w-4 h-4 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-bold truncate leading-tight">ระบบคำนวณรายได้และวิเคราะห์สินเชื่อ</h1>
+                        <div class="flex items-center gap-2 text-[10px] text-slate-300">
+                            <span id="sync-status-badge" class="inline-flex items-center gap-1 text-emerald-400 font-semibold">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                เข้ารหัส AES-256 พร้อมซิงก์
+                            </span>
+                            <span class="hidden sm:inline text-slate-500">|</span>
+                            <span id="header-user-email" class="hidden sm:inline truncate max-w-[180px] text-slate-300"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button type="button" onclick="syncFromCloud(true)" title="ซิงก์ข้อมูลล่าสุดจาก Cloud"
+                        class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i data-lucide="refresh-cw" id="sync-icon" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">ซิงก์ข้อมูล</span>
+                    </button>
+                    <button type="button" onclick="lockScreenNow()" title="ล็อกหน้าจอและล้าง RAM ทันที"
+                        class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">ล็อกหน้าจอ</span>
+                    </button>
+                    <button type="button" onclick="logoutUser()" title="ออกจากระบบ"
+                        class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-300 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">ออก</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- LEFT SIDEBAR: CASE LIST & RETENTION POLICY (4 Cols on Desktop) -->
+                <aside class="lg:col-span-4 space-y-4 no-print">
+                    <!-- Case Manager Card -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4">
+                        <div class="flex items-center justify-between gap-2 mb-3">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ฐานเงินเดือน (บาท/เดือน)</label>
-                                <input type="number" id="sal-base" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
+                                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                    <i data-lucide="folder-lock" class="w-4 h-4 text-blue-600"></i>
+                                    รายการเคสลูกค้า
+                                </h2>
+                                <p class="text-[11px] text-slate-500" id="case-count-label">ทั้งหมด 0 เคส</p>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ค่าตำแหน่ง / ค่าครองชีพคงที่</label>
-                                <input type="number" id="sal-fixed-allow" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
-                            </div>
+                            <button type="button" onclick="createNewCase()"
+                                class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm flex items-center gap-1 transition">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                สร้างเคสใหม่
+                            </button>
                         </div>
 
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-700">รายได้ผันแปร (OT / ค่าคอมฯ / เบี้ยขยัน 3-6 เดือน)</span>
-                                <select id="sal-var-months" onchange="recalculateAll()" class="text-xs font-bold px-2 py-1 rounded-lg border border-slate-300 bg-white">
-                                    <option value="3">หารเฉลี่ย 3 เดือน</option>
-                                    <option value="6" selected>หารเฉลี่ย 6 เดือน</option>
+                        <!-- Date Filter & Search -->
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">กรองตามวันที่</label>
+                                <select id="filter-date-mode" onchange="renderCaseList()"
+                                    class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="today">เฉพาะวันนี้</option>
+                                    <option value="all">ทั้งหมดที่ยังไม่หมดอายุ</option>
                                 </select>
                             </div>
-                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" id="sal-var-inputs">
-                                <input type="number" data-sal-m="0" oninput="recalculateAll()" placeholder="ด.1" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-sal-m="1" oninput="recalculateAll()" placeholder="ด.2" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-sal-m="2" oninput="recalculateAll()" placeholder="ด.3" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-sal-m="3" oninput="recalculateAll()" placeholder="ด.4" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-sal-m="4" oninput="recalculateAll()" placeholder="ด.5" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-sal-m="5" oninput="recalculateAll()" placeholder="ด.6" class="px-2 py-1.5 text-xs font-num font-bold text-center rounded-lg border border-slate-300 bg-white">
-                            </div>
-                            <div class="flex items-center justify-between text-xs pt-1">
-                                <span class="text-slate-600">อัตราคิดรายได้ผันแปร (%):</span>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" id="sal-var-pct" value="50" min="0" max="100" oninput="recalculateAll()" class="w-16 px-2 py-1 text-xs font-bold font-num text-center rounded-lg border border-slate-300 bg-white">
-                                    <span class="text-slate-500">% (ปกติ 50% - 100%)</span>
-                                </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">ค้นหาชื่อ / เลขสัญญา</label>
+                                <input type="text" id="search-case-input" oninput="renderCaseList()" placeholder="พิมพ์ค้นหา..."
+                                    class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">โบนัสทั้งปี (บาท) — ระบบหาร 12 ให้อัตโนมัติ</label>
-                                <input type="number" id="sal-bonus" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">หักรายการบังคับ (ประกันสังคม / ภาษี / กยศ.)</label>
-                                <input type="number" id="sal-deduct" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-rose-200 bg-rose-50/30 focus:border-rose-500 outline-none">
-                            </div>
+                        <!-- Case List Container -->
+                        <div id="case-list-container" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                            <!-- Cases injected here -->
                         </div>
                     </div>
 
-                    <!-- MODE 2: BUSINESS / STATEMENT -->
-                    <div id="calc-panel-business" class="hidden space-y-3">
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-slate-700">ยอดเงินเข้า Statement 6 เดือนย้อนหลัง (บาท)</span>
-                                <span class="text-[11px] text-slate-500">ระบบเฉลี่ยเดือนที่มีรายการ</span>
-                            </div>
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                <input type="number" data-biz-m="0" oninput="recalculateAll()" placeholder="เดือนที่ 1" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-biz-m="1" oninput="recalculateAll()" placeholder="เดือนที่ 2" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-biz-m="2" oninput="recalculateAll()" placeholder="เดือนที่ 3" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-biz-m="3" oninput="recalculateAll()" placeholder="เดือนที่ 4" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-biz-m="4" oninput="recalculateAll()" placeholder="เดือนที่ 5" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                                <input type="number" data-biz-m="5" oninput="recalculateAll()" placeholder="เดือนที่ 6" class="px-3 py-2 text-xs font-num font-bold rounded-lg border border-slate-300 bg-white">
-                            </div>
+                    <!-- Auto-Purge & Security Retention Card -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-500"></i>
+                                นโยบายทำลายข้อมูลเก่าอัตโนมัติ
+                            </h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">PDPA Safe</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">อัตรากำไรสุทธิของธุรกิจ (Margin %)</label>
-                                <input type="number" id="biz-margin" value="20" min="1" max="100" oninput="recalculateAll()" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ค่าเช่าร้าน / ค่าจ้างลูกน้องประจำ (บาท/เดือน)</label>
-                                <input type="number" id="biz-fixed-cost" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-rose-200 bg-rose-50/30 outline-none">
-                            </div>
+                        <div>
+                            <select id="retention-policy-select" onchange="updateRetentionPolicy(this.value)"
+                                class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="1">ลบเคสอัตโนมัติเมื่อข้ามวัน (เก็บเฉพาะวันนี้)</option>
+                                <option value="7">เก็บข้อมูลสูงสุด 7 วัน แล้วลบอัตโนมัติ</option>
+                                <option value="30">เก็บข้อมูลสูงสุด 30 วัน แล้วลบอัตโนมัติ</option>
+                            </select>
+                            <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">
+                                ระบบจะตรวจสอบและลบเคสที่เกินกำหนดออกจากฐานข้อมูล Cloud ให้อัตโนมัติทุกครั้งที่เปิดใช้งาน
+                            </p>
                         </div>
-                    </div>
-
-                    <!-- MODE 3: FREELANCE / RIDER -->
-                    <div id="calc-panel-freelance" class="hidden space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">รายได้เฉลี่ยต่อวัน (บาท)</label>
-                                <input type="number" id="free-daily" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">จำนวนวันทำงาน/เดือน</label>
-                                <input type="number" id="free-days" value="26" min="1" max="31" oninput="recalculateAll()" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">หักค่าใช้จ่าย/ค่าน้ำมัน (%)</label>
-                                <input type="number" id="free-expense-pct" value="30" min="0" max="90" oninput="recalculateAll()" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 outline-none">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DEBT / DSR CALCULATION -->
-                    <div class="mt-4 pt-4 border-t border-slate-200 space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ภาระหนี้เดิมทั้งหมด (บาท/เดือน)</label>
-                                <input type="number" id="existing-debt" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-slate-300 focus:border-blue-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">ค่างวดสินเชื่อใหม่ที่ขอ (บาท/เดือน)</label>
-                                <input type="number" id="new-installment" oninput="recalculateAll()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold font-num rounded-xl border border-blue-300 bg-blue-50/30 focus:border-blue-500 outline-none">
-                            </div>
-                        </div>
-
-                        <!-- Result Dashboard Box -->
-                        <div class="bg-navy-900 text-white rounded-2xl p-4 shadow-md">
-                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                                <div>
-                                    <p class="text-[11px] text-slate-400">รายได้สุทธิประเมิน</p>
-                                    <p id="res-net-income" class="text-lg sm:text-xl font-extrabold text-emerald-400 font-num mt-0.5">0.00</p>
-                                </div>
-                                <div>
-                                    <p class="text-[11px] text-slate-400">ภาระหนี้รวม (เดิม+ใหม่)</p>
-                                    <p id="res-total-debt" class="text-lg sm:text-xl font-extrabold text-amber-300 font-num mt-0.5">0.00</p>
-                                </div>
-                                <div class="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l border-slate-700 pt-2 sm:pt-0 sm:pl-3">
-                                    <p class="text-[11px] text-slate-400">สัดส่วนหนี้ต่อรายได้ (DSR)</p>
-                                    <div class="flex items-baseline gap-2 mt-0.5">
-                                        <p id="res-dsr-pct" class="text-lg sm:text-xl font-extrabold text-white font-num">0.0%</p>
-                                        <span id="res-dsr-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">ผ่านเกณฑ์</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ==================== RIGHT COLUMN: 11-DOCUMENT ANALYSIS NOTES ==================== -->
-            <section class="lg:col-span-4 space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
-                            <i data-lucide="file-check-2" class="w-4 h-4 text-blue-600"></i>
-                            <span>บันทึกวิเคราะห์เอกสาร 11 หมวด</span>
-                        </h2>
-                        <button type="button" onclick="copyFullSummaryNote()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all no-print">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                            <span>คัดลอกสรุปส่งอนุมัติ</span>
+                        <button type="button" onclick="confirmPurgeAllCases()"
+                            class="w-full py-2 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                            ล้างข้อมูลเคสทั้งหมดทันที
                         </button>
                     </div>
+                </aside>
 
-                    <!-- 11 Document Tabs -->
-                    <div id="doc-tabs-container" class="flex flex-wrap gap-1.5 mb-4 no-print">
-                        <!-- Tabs injected by JS -->
+                <!-- RIGHT WORKSPACE: CALCULATOR & CREDIT ANALYSIS NOTE (8 Cols on Desktop) -->
+                <section class="lg:col-span-8 space-y-4">
+                    <!-- Customer Info Header Card -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold" id="active-case-date-badge">วันที่: -</span>
+                                <span id="save-indicator" class="text-xs font-semibold text-slate-400">บันทึกอัตโนมัติ</span>
+                            </div>
+                            <div class="flex items-center gap-2 no-print">
+                                <button type="button" onclick="saveCurrentCaseToCloud(true)"
+                                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                    บันทึกเคสนี้
+                                </button>
+                                <button type="button" onclick="deleteCurrentCase()"
+                                    class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบเคสนี้">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อ-นามสกุล ลูกค้า / ชื่อเล่น</label>
+                                <input type="text" id="cust-name" oninput="handleFieldChange()" placeholder="ระบุชื่อลูกค้า..."
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">เลขสัญญา / เลขบัตร (ปกปิดอัตโนมัติ)</label>
+                                <input type="text" id="cust-ref" oninput="handleFieldChange()" onblur="maskSensitiveFieldOnBlur(this)" placeholder="เช่น 1-1001-xxxxx-xx-1"
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">อาชีพ / ประเภทธุรกิจ</label>
+                                <input type="text" id="cust-job" oninput="handleFieldChange()" placeholder="เช่น ค้าขาย / พนักงานประจำ"
+                                    class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Active Document Editor -->
-                    <div id="doc-editor-panel" class="space-y-3 bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-                        <div class="flex items-center justify-between">
-                            <h3 id="active-doc-title" class="text-xs font-extrabold text-slate-900">1. บัตรประชาชน</h3>
-                            <select id="active-doc-status" onchange="updateActiveDocField('status', this.value)" class="text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-300 bg-white">
-                                <option value="pending">⏳ รอตรวจสอบ</option>
-                                <option value="verified">✅ เอกสารครบ/ถูกต้อง</option>
-                                <option value="issue">⚠️ พบจุดสังเกต/ขอเพิ่ม</option>
-                                <option value="na">➖ ไม่ต้องใช้</option>
-                            </select>
+                    <!-- Income & Expense Calculator Card -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="wallet" class="w-4 h-4 text-blue-600"></i>
+                                ตารางคำนวณรายได้และภาระผ่อน (รายเดือน / รายวัน)
+                            </h2>
+                            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl no-print">
+                                <button type="button" id="calc-mode-monthly" onclick="setCalcMode('monthly')"
+                                    class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-navy-900 shadow-sm transition">
+                                    รายเดือน
+                                </button>
+                                <button type="button" id="calc-mode-daily" onclick="setCalcMode('daily')"
+                                    class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition">
+                                    รายวัน × วันทำงาน
+                                </button>
+                            </div>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">ข้อมูลอ้างอิง / เลขที่เอกสาร (ระบบปกปิดเหลือ 4 ตัวท้ายอัตโนมัติ)</label>
-                            <input type="text" id="active-doc-ref" oninput="updateActiveDocField('ref', this.value)" onblur="maskSensitiveFieldOnBlur(activeDocKey, 'ref', this)" placeholder="กรอกเลขที่อ้างอิงหรือรายละเอียดสำคัญ..." class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white focus:border-blue-500 outline-none">
+                        <!-- Daily Multiplier Box (Shown only in Daily mode) -->
+                        <div id="daily-multiplier-box" class="hidden mb-4 p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                            <div>
+                                <label class="block text-xs font-bold text-blue-900 mb-1">ยอดขาย / รายได้ต่อวัน (บาท)</label>
+                                <input type="number" id="daily-rate" oninput="recalculateAll()" placeholder="0"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-blue-900 mb-1">จำนวนวันทำงานต่อเดือน (วัน)</label>
+                                <input type="number" id="daily-days" oninput="recalculateAll()" value="26" placeholder="26"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 border border-blue-100 text-right">
+                                <span class="block text-[11px] text-slate-500">รายได้รวมจากรายวัน</span>
+                                <span id="daily-total-display" class="text-base font-extrabold text-blue-700">0 บาท</span>
+                            </div>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] font-bold text-slate-600 mb-1">บันทึกการวิเคราะห์ / ข้อสังเกตสำหรับส่งฝ่ายอนุมัติ</label>
-                            <textarea id="active-doc-note" rows="5" oninput="updateActiveDocField('note', this.value)" placeholder="พิมพ์รายละเอียดผลการตรวจสอบเอกสารหมวดนี้..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:border-blue-500 outline-none resize-y"></textarea>
+                        <!-- Income Items -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Left Column: Income Sources -->
+                            <div class="space-y-3 bg-emerald-50/40 p-3.5 rounded-2xl border border-emerald-200/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-600"></i>
+                                        1. รายได้รวมต่อเดือน (บาท)
+                                    </span>
+                                    <button type="button" onclick="addIncomeRow()" class="text-[11px] font-bold text-emerald-700 hover:underline no-print">+ เพิ่มรายการ</button>
+                                </div>
+                                <div id="income-rows-container" class="space-y-2">
+                                    <!-- Dynamic income rows -->
+                                </div>
+                                <div class="pt-2 border-t border-emerald-200/70 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-emerald-900">รวมรายได้ทั้งหมด</span>
+                                    <span id="total-income-display" class="text-base font-extrabold text-emerald-700">0 บาท</span>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Expenses & Debt Obligations -->
+                            <div class="space-y-3 bg-rose-50/40 p-3.5 rounded-2xl border border-rose-200/70">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
+                                        <i data-lucide="trending-down" class="w-3.5 h-3.5 text-rose-600"></i>
+                                        2. ภาระหนี้และค่าใช้จ่ายต่อเดือน (บาท)
+                                    </span>
+                                    <button type="button" onclick="addExpenseRow()" class="text-[11px] font-bold text-rose-700 hover:underline no-print">+ เพิ่มรายการ</button>
+                                </div>
+                                <div id="expense-rows-container" class="space-y-2">
+                                    <!-- Dynamic expense rows -->
+                                </div>
+                                <div class="pt-2 border-t border-rose-200/70 flex items-center justify-between">
+                                    <span class="text-xs font-bold text-rose-900">รวมภาระและค่าใช้จ่าย</span>
+                                    <span id="total-expense-display" class="text-base font-extrabold text-rose-700">0 บาท</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Proposal & DSR Summary Bar -->
+                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">ค่างวดที่ขอสินเชื่อใหม่/เดือน</label>
+                                <input type="number" id="new-installment" oninput="recalculateAll()" placeholder="0"
+                                    class="w-full px-2.5 py-1.5 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/80 flex flex-col justify-center">
+                                <span class="text-[11px] font-bold text-blue-800">รายได้สุทธิคงเหลือ</span>
+                                <span id="net-income-display" class="text-lg font-extrabold text-blue-900 mt-0.5">0 บาท</span>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 flex flex-col justify-center">
+                                <span class="text-[11px] font-bold text-indigo-800">อัตราส่วนภาระหนี้ (DSR)</span>
+                                <span id="dsr-display" class="text-lg font-extrabold text-indigo-900 mt-0.5">0.0%</span>
+                            </div>
+                            <div id="dsr-status-card" class="p-3 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col justify-center">
+                                <span class="text-[11px] font-bold text-slate-600">เกณฑ์ประเมินเบื้องต้น</span>
+                                <span id="dsr-status-text" class="text-sm font-extrabold text-slate-800 mt-0.5">รอระบุตัวเลข</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Live Consolidated Summary Preview -->
-                    <div class="mt-4 pt-3 border-t border-slate-100">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-[11px] font-bold text-slate-500 uppercase">ตัวอย่างข้อความสรุปผลวิเคราะห์รวม</span>
+                    <!-- Credit Analysis Note Card -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                                <i data-lucide="file-text" class="w-4 h-4 text-blue-600"></i>
+                                บันทึกโน้ตวิเคราะห์สินเชื่อ (Credit Note)
+                            </h2>
+                            <div class="flex items-center gap-1.5 no-print">
+                                <button type="button" onclick="generateAutoSummaryNote()"
+                                    class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    สร้างสรุปผลอัตโนมัติ
+                                </button>
+                                <button type="button" onclick="copySummaryNote()"
+                                    class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    คัดลอกโน้ต
+                                </button>
+                            </div>
                         </div>
-                        <pre id="consolidated-summary-preview" class="text-[11px] font-sans whitespace-pre-wrap bg-slate-900 text-slate-100 p-3.5 rounded-xl max-h-56 overflow-y-auto leading-relaxed"></pre>
+
+                        <!-- Quick Tag Templates -->
+                        <div class="flex flex-wrap gap-1.5 mb-3 no-print">
+                            <button type="button" onclick="appendNoteSnippet('• ตรวจสอบ Statement ย้อนหลัง 6 เดือน สอดคล้องกับรายได้จริง')"
+                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ Statement ตรง</button>
+                            <button type="button" onclick="appendNoteSnippet('• หน้าร้าน / กิจการเปิดดำเนินการจริง มีลูกค้าหมุนเวียนต่อเนื่อง')"
+                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ กิจการมีตัวตน</button>
+                            <button type="button" onclick="appendNoteSnippet('• ประวัติการชำระหนี้เดิมปกติ ไม่มียอดค้างชำระ')"
+                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ ประวัติชำระดี</button>
+                            <button type="button" onclick="appendNoteSnippet('• วัตถุประสงค์การขอสินเชื่อ: เสริมสภาพคล่องหมุนเวียนในกิจการ')"
+                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ เสริมสภาพคล่อง</button>
+                        </div>
+
+                        <textarea id="credit-note-textarea" rows="6" oninput="handleFieldChange()" onblur="maskSensitiveFieldOnBlur(this)"
+                            placeholder="พิมพ์รายละเอียดการวิเคราะห์สินเชื่อ หมายเหตุ หรือกดปุ่ม 'สร้างสรุปผลอัตโนมัติ' ด้านบน..."
+                            class="w-full p-3.5 text-sm leading-relaxed rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                     </div>
-                </div>
-            </section>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Confirm Modal (No browser alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900">ยืนยันการทำรายการ</h3>
+            <p id="modal-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">ยกเลิก</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">ยืนยัน</button>
+            </div>
         </div>
-    </main>
+    </div>
 
-    <!-- Toast Banner -->
-    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50"></div>
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border transition-all no-print"></div>
 
     <script>
         // ==================== FIREBASE CONFIG (REST API - NO RECAPTCHA ENTERPRISE) ====================
         const FIREBASE_CONFIG = {
             apiKey: ["AIzaSyCIbLI2szUj8uU", "MFf48rB1ETKcoVypxT-g"].join(""),
-            projectId: "testingwebsite-13ae5"
+            projectId: "calcu-income"
         };
 
-        const DOC_CATEGORIES = [
-            { key: 'id_card', label: '1. บัตรประชาชน' },
-            { key: 'house_reg', label: '2. ทะเบียนบ้าน' },
-            { key: 'payslip', label: '3. สลิปเงินเดือน' },
-            { key: 'emp_cert', label: '4. หนังสือรับรองเงินเดือน' },
-            { key: 'statement', label: '5. Statement ธนาคาร' },
-            { key: 'biz_reg', label: '6. ทะเบียนการค้า/DBD' },
-            { key: 'biz_photo', label: '7. ภาพถ่ายกิจการ/สต็อก' },
-            { key: 'collateral', label: '8. เล่มทะเบียน/หลักประกัน' },
-            { key: 'ncb', label: '9. ข้อมูลเครดิต (NCB)' },
-            { key: 'guarantor', label: '10. เอกสารผู้ค้ำประกัน' },
-            { key: 'other', label: '11. เอกสารประกอบอื่นๆ' }
-        ];
-
-        // ==================== IN-MEMORY STATE (RAM ONLY) ====================
+        // ==================== IN-MEMORY STATE (WIPED ON LOCK/LOGOUT) ====================
         let authMode = 'login';
-        let currentUser = null; // { uid, email, idToken, refreshToken, expiresAt }
-        let currentSessionPassword = '';
-        let currentSecretPin = '';
-        let casesList = [];
+        let currentUser = null;      // { uid, email, idToken, refreshToken }
+        let vaultSecretPin = '';     // Secret Vault PIN in RAM only
+        let vaultPassword = '';      // Account Password in RAM only for AES key derivation
+        let cases = [];              // Decrypted cases in RAM
         let activeCaseId = null;
-        let activeDocKey = 'id_card';
-        let retentionDays = 7;
-
-        let saveDebounceTimer = null;
-        let pollSyncInterval = null;
+        let retentionDays = 1;       // Default: 1 day (auto-purge yesterday's cases)
+        let autoSaveTimer = null;
         let inactivityTimer = null;
         let clipboardClearTimer = null;
+        const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes auto-lock
 
         // ==================== UTILITY, CRYPTO & MASKING FUNCTIONS ====================
+        function getTodayIso() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
         function showToast(msg, type = 'info') {
             const el = document.getElementById('toast-banner');
             if (!el) return;
             el.textContent = msg;
             el.className = `fixed bottom-5 right-5 z-50 text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border transition-all no-print ${
-                type === 'error'
-                    ? 'bg-rose-900 text-white border-rose-700'
-                    : 'bg-navy-900 text-white border-slate-700'
+                type === 'error' ? 'bg-rose-900 text-white border-rose-700' : 'bg-navy-900 text-white border-slate-700'
             }`;
             el.classList.remove('hidden');
             clearTimeout(el._toastTimer);
@@ -528,67 +553,55 @@
                     }
                 }, 60000);
             };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(onCopied).catch(() => fallbackCopy(text, onCopied));
-            } else {
-                fallbackCopy(text, onCopied);
-            }
-        }
-
-        function fallbackCopy(text, cb) {
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
-            try { document.execCommand('copy'); if (cb) cb(); } catch (_) {}
+            try {
+                document.execCommand('copy');
+                onCopied();
+            } catch (_) {}
             document.body.removeChild(ta);
         }
 
         function maskSensitiveString(str) {
             if (!str) return '';
-            return str.replace(/\b\d[\d\s-]{10,15}\d\b/g, (match) => {
+            // Mask Thai National ID (13 digits with or without dashes) -> x-xxxx-xxxxx-12-3
+            let masked = str.replace(/\b\d[\d\s-]{10,15}\d\b/g, (match) => {
                 const digits = match.replace(/\D/g, '');
                 if (digits.length === 13) {
                     return `x-xxxx-xxxxx-${digits.slice(10, 12)}-${digits.slice(12)}`;
                 }
-                if (digits.length >= 8 && digits.length <= 15) {
+                if (digits.length >= 10 && digits.length <= 12) {
                     return `${'x'.repeat(digits.length - 4)}-${digits.slice(-4)}`;
                 }
                 return match;
             });
+            return masked;
         }
 
-        function maskSensitiveFieldOnBlur(docKey, field, inputEl) {
-            const c = getActiveCase();
-            if (!c || !c.notes[docKey]) return;
+        function maskSensitiveFieldOnBlur(inputEl) {
+            if (!inputEl || !inputEl.value) return;
             const masked = maskSensitiveString(inputEl.value);
             if (masked !== inputEl.value) {
                 inputEl.value = masked;
-                c.notes[docKey][field] = masked;
-                scheduleSaveActiveCase();
-                showToast('ปกปิดเลขสำคัญอัตโนมัติเหลือ 4 ตัวท้ายเพื่อความปลอดภัย');
+                handleFieldChange();
+                showToast('ปกปิดเลขสำคัญอัตโนมัติตามมาตรฐานความปลอดภัย');
             }
         }
 
-        function bytesToBase64(bytes) {
-            let binary = '';
-            const arr = new Uint8Array(bytes);
-            for (let i = 0; i < arr.byteLength; i++) binary += String.fromCharCode(arr[i]);
-            return btoa(binary);
+        function toggleInputVisibility(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.type = el.type === 'password' ? 'text' : 'password';
         }
 
-        function base64ToBytes(b64) {
-            const binary = atob(b64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-            return bytes;
-        }
-
-        async function deriveZeroKnowledgeKey(password, secretPin, saltBytes) {
+        // Derive AES-GCM 256-bit key using PBKDF2 (350,000 iterations) from Password + Secret Vault PIN + UID salt
+        async function deriveVaultKey(saltBytes) {
             const enc = new TextEncoder();
-            const combinedSecret = `${password}::VAULT_PIN::${secretPin}`;
+            const combinedSecret = `${vaultPassword}::${vaultSecretPin}::${currentUser.uid}`;
             const keyMaterial = await crypto.subtle.importKey(
                 'raw',
                 enc.encode(combinedSecret),
@@ -610,115 +623,114 @@
             );
         }
 
-        async function encryptPayload(dataObj) {
-            if (!currentSessionPassword || !currentSecretPin) {
-                throw new Error('MISSING_CRYPTO_KEY');
+        function bufToBase64(buf) {
+            const bytes = new Uint8Array(buf);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
             }
+            return btoa(binary);
+        }
+
+        function base64ToBuf(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function encryptPayload(plainObj) {
             const enc = new TextEncoder();
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
-            const key = await deriveZeroKnowledgeKey(currentSessionPassword, currentSecretPin, salt);
-            const cipherBuffer = await crypto.subtle.encrypt(
+            const key = await deriveVaultKey(salt);
+            const ciphertext = await crypto.subtle.encrypt(
                 { name: 'AES-GCM', iv },
                 key,
-                enc.encode(JSON.stringify(dataObj))
+                enc.encode(JSON.stringify(plainObj))
             );
             return {
-                v: 3,
-                salt: bytesToBase64(salt),
-                iv: bytesToBase64(iv),
-                ciphertext: bytesToBase64(cipherBuffer),
-                updatedAt: Date.now()
+                v: 2,
+                salt: bufToBase64(salt),
+                iv: bufToBase64(iv),
+                ct: bufToBase64(ciphertext)
             };
         }
 
         async function decryptPayload(encObj) {
-            if (!encObj || !encObj.ciphertext || !encObj.iv || !encObj.salt) return null;
-            if (!currentSessionPassword || !currentSecretPin) {
-                throw new Error('MISSING_CRYPTO_KEY');
-            }
             const dec = new TextDecoder();
-            const salt = base64ToBytes(encObj.salt);
-            const iv = base64ToBytes(encObj.iv);
-            const cipherBytes = base64ToBytes(encObj.ciphertext);
-            const key = await deriveZeroKnowledgeKey(currentSessionPassword, currentSecretPin, salt);
-            const plainBuffer = await crypto.subtle.decrypt(
+            const salt = base64ToBuf(encObj.salt);
+            const iv = base64ToBuf(encObj.iv);
+            const ct = base64ToBuf(encObj.ct);
+            const key = await deriveVaultKey(salt);
+            const plainBuf = await crypto.subtle.decrypt(
                 { name: 'AES-GCM', iv },
                 key,
-                cipherBytes
+                ct
             );
-            return JSON.parse(dec.decode(plainBuffer));
-        }
-
-        function formatMoney(num) {
-            const n = Number(num) || 0;
-            return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function toggleInputVisibility(inputId) {
-            const el = document.getElementById(inputId);
-            if (!el) return;
-            el.type = el.type === 'password' ? 'text' : 'password';
+            return JSON.parse(dec.decode(plainBuf));
         }
 
         // ==================== AUTHENTICATION (IDENTITY TOOLKIT REST API) ====================
         function switchAuthMode(mode) {
             authMode = mode;
-            const loginTab = document.getElementById('tab-login');
-            const regTab = document.getElementById('tab-register');
-            const confirmGroup = document.getElementById('auth-confirm-group');
-            const submitLabel = document.getElementById('auth-submit-label');
-            const errBox = document.getElementById('auth-error-box');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+            const confirmGroup = document.getElementById('confirm-password-group');
+            const submitText = document.getElementById('auth-submit-text');
+            const errBox = document.getElementById('auth-error');
             errBox.classList.add('hidden');
 
             if (mode === 'login') {
-                loginTab.className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all';
-                regTab.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                tabLogin.className = 'py-2 text-xs font-bold rounded-xl bg-white text-navy-900 shadow-sm transition';
+                tabReg.className = 'py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition';
                 confirmGroup.classList.add('hidden');
-                submitLabel.textContent = 'เข้าสู่ระบบ';
+                submitText.textContent = 'เข้าสู่ระบบและปลดล็อกข้อมูล';
             } else {
-                regTab.className = 'py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all';
-                loginTab.className = 'py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
+                tabReg.className = 'py-2 text-xs font-bold rounded-xl bg-white text-navy-900 shadow-sm transition';
+                tabLogin.className = 'py-2 text-xs font-bold rounded-xl text-slate-500 hover:text-slate-800 transition';
                 confirmGroup.classList.remove('hidden');
-                submitLabel.textContent = 'สมัครสมาชิกและเริ่มใช้งาน';
+                submitText.textContent = 'สมัครสมาชิกและสร้างห้องนิรภัย';
             }
         }
 
-        function mapAuthError(code) {
-            if (!code) return 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง';
-            if (code.includes('EMAIL_EXISTS')) return 'อีเมลนี้ถูกใช้งานแล้ว กรุณาสลับไปที่แท็บ "เข้าสู่ระบบ"';
-            if (code.includes('INVALID_LOGIN_CREDENTIALS') || code.includes('INVALID_PASSWORD') || code.includes('EMAIL_NOT_FOUND')) {
-                return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+        function mapFirebaseAuthError(code) {
+            if (!code) return 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาลองใหม่อีกครั้ง';
+            if (code.includes('EMAIL_EXISTS')) return 'อีเมลนี้ถูกสมัครใช้งานแล้ว กรุณาสลับไปหน้า "เข้าสู่ระบบ (Login)"';
+            if (code.includes('EMAIL_NOT_FOUND') || code.includes('INVALID_LOGIN_CREDENTIALS') || code.includes('INVALID_PASSWORD')) {
+                return 'อีเมลหรือรหัสผ่านบัญชีไม่ถูกต้อง';
             }
             if (code.includes('WEAK_PASSWORD')) return 'รหัสผ่านต้องมีความยาวอย่างน้อย 6-8 ตัวอักษร';
-            if (code.includes('TOO_MANY_ATTEMPTS_TRY_LATER')) return 'ลองผิดหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
-            return `ไม่สามารถดำเนินการได้ (${code})`;
+            if (code.includes('TOO_MANY_ATTEMPTS')) return 'ลองผิดหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
+            return `เกิดข้อผิดพลาด (${code})`;
         }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
-            const confirmPass = document.getElementById('auth-password-confirm').value;
-            const vaultPin = document.getElementById('auth-vault-pin').value.trim();
-            const errBox = document.getElementById('auth-error-box');
-            const btn = document.getElementById('auth-submit-btn');
+            const confirmPwd = document.getElementById('auth-password-confirm').value;
+            const pin = document.getElementById('auth-vault-pin').value.trim();
+            const errBox = document.getElementById('auth-error');
+            const submitBtn = document.getElementById('auth-submit-btn');
 
             errBox.classList.add('hidden');
 
-            if (authMode === 'register' && password !== confirmPass) {
-                errBox.textContent = 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน';
+            if (authMode === 'register' && password !== confirmPwd) {
+                errBox.textContent = 'รหัสผ่านบัญชีทั้ง 2 ช่องไม่ตรงกัน';
                 errBox.classList.remove('hidden');
                 return;
             }
-            if (vaultPin.length < 4) {
-                errBox.textContent = 'กรุณากำหนดรหัสลับชั้นที่ 2 อย่างน้อย 4 ตัวอักษร';
+            if (pin.length < 4) {
+                errBox.textContent = 'กรุณากำหนดรหัสลับชั้นที่ 2 อย่างน้อย 4 หลัก';
                 errBox.classList.remove('hidden');
                 return;
             }
 
-            btn.disabled = true;
-            btn.classList.add('opacity-60');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-70');
 
             try {
                 const endpoint = authMode === 'register'
@@ -728,578 +740,598 @@
                 const res = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        email,
-                        password,
-                        returnSecureToken: true
-                    })
+                    body: JSON.stringify({ email, password, returnSecureToken: true })
                 });
 
                 const data = await res.json();
                 if (!res.ok) {
-                    const errCode = data?.error?.message || 'AUTH_FAILED';
-                    throw new Error(errCode);
+                    throw new Error(data?.error?.message || 'AUTH_FAILED');
                 }
 
                 currentUser = {
                     uid: data.localId,
                     email: data.email,
                     idToken: data.idToken,
-                    refreshToken: data.refreshToken,
-                    expiresAt: Date.now() + (Number(data.expiresIn || 3600) * 1000) - 60000
+                    refreshToken: data.refreshToken
                 };
-                currentSessionPassword = password;
-                currentSecretPin = vaultPin;
+                vaultPassword = password;
+                vaultSecretPin = pin;
 
-                document.getElementById('header-user-email').textContent = `บัญชี: ${currentUser.email}`;
-                document.getElementById('auth-screen').classList.add('hidden');
-
-                // Clear password fields from DOM
+                // Clear sensitive inputs from DOM
                 document.getElementById('auth-password').value = '';
                 document.getElementById('auth-password-confirm').value = '';
                 document.getElementById('auth-vault-pin').value = '';
 
-                await loadEncryptedVaultFromCloud();
-                startSecurityMonitors();
-                showToast(authMode === 'register' ? 'สมัครสมาชิกและสร้างห้องนิรภัยเรียบร้อย' : 'เข้าสู่ระบบและถอดรหัสข้อมูลเรียบร้อย');
+                enterAppWorkspace();
             } catch (err) {
-                errBox.textContent = mapAuthError(err.message);
+                errBox.textContent = mapFirebaseAuthError(err.message);
                 errBox.classList.remove('hidden');
             } finally {
-                btn.disabled = false;
-                btn.classList.remove('opacity-60');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-70');
             }
         }
 
-        async function ensureValidIdToken() {
-            if (!currentUser) throw new Error('NOT_LOGGED_IN');
-            if (Date.now() < currentUser.expiresAt) return currentUser.idToken;
-
-            const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_CONFIG.apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(currentUser.refreshToken)}`
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error('TOKEN_REFRESH_FAILED');
-            currentUser.idToken = data.id_token;
-            currentUser.refreshToken = data.refresh_token;
-            currentUser.expiresAt = Date.now() + (Number(data.expires_in || 3600) * 1000) - 60000;
-            return currentUser.idToken;
-        }
-
-        // ==================== FIRESTORE REST API (ENCRYPTED VAULT SYNC) ====================
-        function getVaultDocumentUrl() {
-            return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${currentUser.uid}/vault/cases_v3`;
-        }
-
-        function setSyncBadge(state, text) {
-            const badge = document.getElementById('sync-status-badge');
-            const label = document.getElementById('sync-status-text');
-            if (!badge || !label) return;
-            label.textContent = text;
-            if (state === 'saving') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-900/60 border border-amber-500/40 text-xs font-medium text-amber-200';
-            } else if (state === 'error') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-900/60 border border-rose-500/40 text-xs font-medium text-rose-200';
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-emerald-300';
-            }
-        }
-
-        async function loadEncryptedVaultFromCloud(silent = false) {
-            if (!currentUser || !currentSecretPin) return;
+        async function refreshAuthTokenIfNeeded() {
+            if (!currentUser || !currentUser.refreshToken) return false;
             try {
-                if (!silent) setSyncBadge('saving', 'กำลังดึงและถอดรหัส...');
-                const token = await ensureValidIdToken();
-                const res = await fetch(getVaultDocumentUrl(), {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_CONFIG.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(currentUser.refreshToken)}`
                 });
+                if (!res.ok) return false;
+                const data = await res.json();
+                currentUser.idToken = data.id_token;
+                currentUser.refreshToken = data.refresh_token;
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
 
-                if (res.status === 404) {
-                    // First time user: create initial empty case
-                    casesList = [createDefaultCaseObject('เคสลูกค้า #1')];
-                    activeCaseId = casesList[0].id;
-                    await saveEncryptedVaultToCloud();
-                    renderAllUI();
+        // ==================== FIRESTORE REST API (ZERO-KNOWLEDGE STORAGE) ====================
+        function getFirestoreBaseUrl() {
+            return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${currentUser.uid}/cases`;
+        }
+
+        async function firestoreFetch(url, options = {}, retry = true) {
+            const headers = Object.assign({}, options.headers || {}, {
+                'Authorization': `Bearer ${currentUser.idToken}`,
+                'Content-Type': 'application/json'
+            });
+            const res = await fetch(url, Object.assign({}, options, { headers }));
+            if (res.status === 401 && retry) {
+                const refreshed = await refreshAuthTokenIfNeeded();
+                if (refreshed) return firestoreFetch(url, options, false);
+            }
+            return res;
+        }
+
+        async function syncFromCloud(manual = false) {
+            if (!currentUser || !vaultSecretPin) return;
+            const syncIcon = document.getElementById('sync-icon');
+            const badge = document.getElementById('sync-status-badge');
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+
+            try {
+                const res = await firestoreFetch(`${getFirestoreBaseUrl()}?pageSize=200`);
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    throw new Error(errJson?.error?.message || `HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                const docs = data.documents || [];
+                const loadedCases = [];
+                let decryptFailCount = 0;
+
+                for (const doc of docs) {
+                    const docId = doc.name.split('/').pop();
+                    const fields = doc.fields || {};
+                    if (fields.payload && fields.payload.stringValue) {
+                        try {
+                            const encObj = JSON.parse(fields.payload.stringValue);
+                            const plain = await decryptPayload(encObj);
+                            plain.id = docId;
+                            loadedCases.push(plain);
+                        } catch (_) {
+                            decryptFailCount++;
+                        }
+                    }
+                }
+
+                if (decryptFailCount > 0 && loadedCases.length === 0) {
+                    showToast('รหัสลับชั้นที่ 2 (Secret Vault PIN) ไม่ตรงกับข้อมูลเดิม', 'error');
+                    lockScreenNow();
                     return;
                 }
 
-                if (!res.ok) throw new Error('FIRESTORE_READ_FAILED');
-
-                const doc = await res.json();
-                const fields = doc.fields || {};
-                if (fields.ciphertext && fields.iv && fields.salt) {
-                    const encObj = {
-                        salt: fields.salt.stringValue,
-                        iv: fields.iv.stringValue,
-                        ciphertext: fields.ciphertext.stringValue
-                    };
-                    const decrypted = await decryptPayload(encObj);
-                    if (decrypted && Array.isArray(decrypted.cases)) {
-                        retentionDays = decrypted.retentionDays !== undefined ? Number(decrypted.retentionDays) : 7;
-                        document.getElementById('retention-policy-select').value = String(retentionDays);
-                        casesList = applyRetentionPurge(decrypted.cases);
-                        if (casesList.length === 0) {
-                            casesList = [createDefaultCaseObject('เคสลูกค้า #1')];
-                        }
-                        if (!activeCaseId || !casesList.some(c => c.id === activeCaseId)) {
-                            activeCaseId = casesList[0].id;
-                        }
+                // Apply Auto-Purge Retention Policy
+                const today = getTodayIso();
+                const validCases = [];
+                for (const c of loadedCases) {
+                    const ageDays = Math.floor((new Date(today) - new Date(c.date || today)) / 86400000);
+                    if (ageDays >= retentionDays) {
+                        // Purge expired case from Firestore
+                        firestoreFetch(`${getFirestoreBaseUrl()}/${c.id}`, { method: 'DELETE' }).catch(() => {});
+                    } else {
+                        validCases.push(c);
                     }
-                } else {
-                    casesList = [createDefaultCaseObject('เคสลูกค้า #1')];
-                    activeCaseId = casesList[0].id;
                 }
 
-                renderAllUI();
-                setSyncBadge('ok', 'ซิงก์ Cloud เข้ารหัสพร้อมใช้');
-            } catch (err) {
-                console.error(err);
-                if (err.name === 'OperationError') {
-                    showToast('รหัสลับชั้นที่ 2 (Secret Vault PIN) ไม่ถูกต้อง ไม่สามารถถอดรหัสข้อมูลได้', 'error');
-                    lockScreenNow();
+                validCases.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                cases = validCases;
+
+                if (cases.length === 0) {
+                    createNewCase(false);
                 } else {
-                    setSyncBadge('error', 'ซิงก์ขัดข้อง (เช็ก Firestore Rules)');
+                    if (!activeCaseId || !cases.some(c => c.id === activeCaseId)) {
+                        activeCaseId = cases[0].id;
+                    }
+                    loadCaseIntoEditor(activeCaseId);
                 }
+
+                renderCaseList();
+                if (badge) {
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ซิงก์ล่าสุด ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+                }
+                if (manual) showToast('ซิงก์และถอดรหัสข้อมูลเรียบร้อย');
+            } catch (err) {
+                console.error('Sync error:', err);
+                if (badge) {
+                    badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> โหมดออฟไลน์ชั่วคราว`;
+                }
+                if (cases.length === 0) createNewCase(false);
+                if (manual) showToast('ไม่สามารถเชื่อมต่อ Cloud ได้ กรุณาตรวจสอบ Firestore Rules', 'error');
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
             }
         }
 
-        async function saveEncryptedVaultToCloud() {
-            if (!currentUser || !currentSecretPin) return;
-            try {
-                setSyncBadge('saving', 'กำลังเข้ารหัสและบันทึก...');
-                const token = await ensureValidIdToken();
-                const payload = {
-                    retentionDays,
-                    cases: casesList
-                };
-                const encrypted = await encryptPayload(payload);
+        async function saveCurrentCaseToCloud(manual = false) {
+            if (!currentUser || !activeCaseId) return;
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
 
-                const res = await fetch(getVaultDocumentUrl(), {
+            const indicator = document.getElementById('save-indicator');
+            if (indicator) indicator.textContent = 'กำลังเข้ารหัสและบันทึก...';
+
+            try {
+                const encrypted = await encryptPayload(c);
+                const url = `${getFirestoreBaseUrl()}/${c.id}`;
+                const res = await firestoreFetch(url, {
                     method: 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json'
-                    },
                     body: JSON.stringify({
                         fields: {
-                            v: { integerValue: '3' },
-                            salt: { stringValue: encrypted.salt },
-                            iv: { stringValue: encrypted.iv },
-                            ciphertext: { stringValue: encrypted.ciphertext },
-                            updatedAt: { integerValue: String(encrypted.updatedAt) }
+                            payload: { stringValue: JSON.stringify(encrypted) },
+                            updatedAt: { integerValue: String(Date.now()) }
                         }
                     })
                 });
 
-                if (!res.ok) throw new Error('FIRESTORE_WRITE_FAILED');
-                setSyncBadge('ok', 'บันทึกและเข้ารหัสบน Cloud แล้ว');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (indicator) indicator.textContent = `บันทึกเข้ารหัสแล้ว (${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })})`;
+                if (manual) showToast('เข้ารหัส AES-256 และบันทึกขึ้น Cloud สำเร็จ');
             } catch (err) {
-                console.error(err);
-                setSyncBadge('error', 'บันทึกไม่สำเร็จ (ตรวจสอบสิทธิ์)');
+                console.error('Save error:', err);
+                if (indicator) indicator.textContent = 'บันทึกในเครื่อง (รอซิงก์)';
+                if (manual) showToast('บันทึกบน Cloud ไม่สำเร็จ กรุณาเช็กการตั้งค่า Firestore', 'error');
             }
         }
 
-        function scheduleSaveActiveCase() {
-            clearTimeout(saveDebounceTimer);
-            saveDebounceTimer = setTimeout(() => {
-                saveEncryptedVaultToCloud();
-            }, 900);
-        }
-
-        // ==================== CASE MANAGEMENT & AUTO-PURGE ====================
-        function createDefaultCaseObject(name) {
-            const notes = {};
-            DOC_CATEGORIES.forEach(d => {
-                notes[d.key] = { status: 'pending', ref: '', note: '' };
-            });
-            return {
-                id: 'case_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                name: name || 'เคสลูกค้าใหม่',
-                createdAt: Date.now(),
-                updatedAt: Date.now(),
-                mode: 'salary',
-                calc: {
-                    salBase: '', salFixedAllow: '', salVarMonths: '6',
-                    salVarArr: ['', '', '', '', '', ''], salVarPct: '50',
-                    salBonus: '', salDeduct: '',
-                    bizArr: ['', '', '', '', '', ''], bizMargin: '20', bizFixedCost: '',
-                    freeDaily: '', freeDays: '26', freeExpensePct: '30',
-                    existingDebt: '', newInstallment: ''
-                },
-                notes
-            };
-        }
-
-        function applyRetentionPurge(list) {
-            if (!retentionDays || retentionDays <= 0) return list;
-            const maxAgeMs = retentionDays * 24 * 60 * 60 * 1000;
-            const now = Date.now();
-            return list.filter(c => (now - (c.updatedAt || c.createdAt || now)) <= maxAgeMs);
-        }
-
-        function updateRetentionPolicy(val) {
-            retentionDays = Number(val);
-            casesList = applyRetentionPurge(casesList);
-            if (casesList.length === 0) {
-                casesList = [createDefaultCaseObject('เคสลูกค้า #1')];
-                activeCaseId = casesList[0].id;
+        // ==================== LOCK SCREEN, RAM WIPE & INACTIVITY TIMER ====================
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            if (currentUser && !document.getElementById('app-screen').classList.contains('hidden')) {
+                inactivityTimer = setTimeout(() => {
+                    lockScreenNow();
+                }, INACTIVITY_TIMEOUT_MS);
             }
-            renderAllUI();
-            scheduleSaveActiveCase();
-            showToast('อัปเดตนโยบายทำลายข้อมูลเก่าเรียบร้อย');
         }
 
-        function getActiveCase() {
-            return casesList.find(c => c.id === activeCaseId) || casesList[0];
-        }
+        ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
+            document.addEventListener(evt, resetInactivityTimer, { passive: true });
+        });
 
-        function createNewCase() {
-            const newCase = createDefaultCaseObject(`เคสลูกค้า #${casesList.length + 1}`);
-            casesList.unshift(newCase);
-            activeCaseId = newCase.id;
-            renderAllUI();
-            scheduleSaveActiveCase();
-            showToast('สร้างเคสลูกค้าใหม่เรียบร้อย');
-        }
-
-        function selectCase(id) {
-            activeCaseId = id;
-            renderAllUI();
-        }
-
-        function deleteCase(id, event) {
-            if (event) event.stopPropagation();
-            casesList = casesList.filter(c => c.id !== id);
-            if (casesList.length === 0) {
-                casesList = [createDefaultCaseObject('เคสลูกค้า #1')];
-            }
-            if (activeCaseId === id) {
-                activeCaseId = casesList[0].id;
-            }
-            renderAllUI();
-            scheduleSaveActiveCase();
-            showToast('ลบเคสออกจากระบบถาวรแล้ว');
-        }
-
-        function updateActiveCaseName(val) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.name = val;
-            c.updatedAt = Date.now();
-            renderCaseSidebar();
-            updateConsolidatedSummary();
-            scheduleSaveActiveCase();
-        }
-
-        // ==================== CALCULATOR LOGIC ====================
-        function switchCalcMode(mode) {
-            const c = getActiveCase();
-            if (!c) return;
-            c.mode = mode;
-            c.updatedAt = Date.now();
-
-            ['salary', 'business', 'freelance'].forEach(m => {
-                const btn = document.getElementById(`mode-btn-${m}`);
-                const panel = document.getElementById(`calc-panel-${m}`);
-                if (m === mode) {
-                    btn.className = 'py-2 px-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition-all';
-                    panel.classList.remove('hidden');
-                } else {
-                    btn.className = 'py-2 px-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition-all';
-                    panel.classList.add('hidden');
-                }
-            });
-
-            recalculateAll();
-        }
-
-        function recalculateAll() {
-            const c = getActiveCase();
-            if (!c) return;
-
-            // Read inputs into state
-            c.calc.salBase = document.getElementById('sal-base').value;
-            c.calc.salFixedAllow = document.getElementById('sal-fixed-allow').value;
-            c.calc.salVarMonths = document.getElementById('sal-var-months').value;
-            document.querySelectorAll('[data-sal-m]').forEach(el => {
-                c.calc.salVarArr[Number(el.dataset.salM)] = el.value;
-            });
-            c.calc.salVarPct = document.getElementById('sal-var-pct').value;
-            c.calc.salBonus = document.getElementById('sal-bonus').value;
-            c.calc.salDeduct = document.getElementById('sal-deduct').value;
-
-            document.querySelectorAll('[data-biz-m]').forEach(el => {
-                c.calc.bizArr[Number(el.dataset.bizM)] = el.value;
-            });
-            c.calc.bizMargin = document.getElementById('biz-margin').value;
-            c.calc.bizFixedCost = document.getElementById('biz-fixed-cost').value;
-
-            c.calc.freeDaily = document.getElementById('free-daily').value;
-            c.calc.freeDays = document.getElementById('free-days').value;
-            c.calc.freeExpensePct = document.getElementById('free-expense-pct').value;
-
-            c.calc.existingDebt = document.getElementById('existing-debt').value;
-            c.calc.newInstallment = document.getElementById('new-installment').value;
-            c.updatedAt = Date.now();
-
-            // Compute net income
-            let netIncome = 0;
-            if (c.mode === 'salary') {
-                const base = Number(c.calc.salBase) || 0;
-                const fixedAllow = Number(c.calc.salFixedAllow) || 0;
-                const divMonths = Number(c.calc.salVarMonths) || 6;
-                const varSum = c.calc.salVarArr.slice(0, divMonths).reduce((acc, v) => acc + (Number(v) || 0), 0);
-                const varAvg = (varSum / divMonths) * ((Number(c.calc.salVarPct) || 0) / 100);
-                const bonusAvg = (Number(c.calc.salBonus) || 0) / 12;
-                const deduct = Number(c.calc.salDeduct) || 0;
-                netIncome = Math.max(0, base + fixedAllow + varAvg + bonusAvg - deduct);
-            } else if (c.mode === 'business') {
-                const validMonths = c.calc.bizArr.map(v => Number(v) || 0).filter(v => v > 0);
-                const avgInflow = validMonths.length > 0 ? validMonths.reduce((a, b) => a + b, 0) / validMonths.length : 0;
-                const margin = (Number(c.calc.bizMargin) || 0) / 100;
-                const fixedCost = Number(c.calc.bizFixedCost) || 0;
-                netIncome = Math.max(0, (avgInflow * margin) - fixedCost);
-            } else if (c.mode === 'freelance') {
-                const gross = (Number(c.calc.freeDaily) || 0) * (Number(c.calc.freeDays) || 0);
-                const expPct = (Number(c.calc.freeExpensePct) || 0) / 100;
-                netIncome = Math.max(0, gross * (1 - expPct));
-            }
-
-            const totalDebt = (Number(c.calc.existingDebt) || 0) + (Number(c.calc.newInstallment) || 0);
-            const dsr = netIncome > 0 ? (totalDebt / netIncome) * 100 : (totalDebt > 0 ? 100 : 0);
-
-            document.getElementById('res-net-income').textContent = formatMoney(netIncome);
-            document.getElementById('res-total-debt').textContent = formatMoney(totalDebt);
-            document.getElementById('res-dsr-pct').textContent = `${dsr.toFixed(1)}%`;
-
-            const badge = document.getElementById('res-dsr-badge');
-            if (dsr <= 50) {
-                badge.textContent = 'เกณฑ์ดีมาก (≤50%)';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
-            } else if (dsr <= 70) {
-                badge.textContent = 'อยู่ในเกณฑ์ (≤70%)';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
-            } else {
-                badge.textContent = 'ภาระหนี้สูง (>70%)';
-                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
-            }
-
-            c._computed = { netIncome, totalDebt, dsr };
-            renderCaseSidebar();
-            updateConsolidatedSummary();
-            scheduleSaveActiveCase();
-        }
-
-        // ==================== 11-DOCUMENT NOTES LOGIC ====================
-        function selectDocTab(key) {
-            activeDocKey = key;
-            renderDocTabsAndEditor();
-        }
-
-        function updateActiveDocField(field, value) {
-            const c = getActiveCase();
-            if (!c || !c.notes[activeDocKey]) return;
-            c.notes[activeDocKey][field] = value;
-            c.updatedAt = Date.now();
-            if (field === 'status') renderDocTabsAndEditor();
-            updateConsolidatedSummary();
-            scheduleSaveActiveCase();
-        }
-
-        function updateConsolidatedSummary() {
-            const c = getActiveCase();
-            if (!c) return;
-            const comp = c._computed || { netIncome: 0, totalDebt: 0, dsr: 0 };
-            const modeLabel = c.mode === 'salary' ? 'พนักงานประจำ' : c.mode === 'business' ? 'กิจการ/ค้าขาย' : 'อาชีพอิสระ';
-
-            let lines = [
-                `📋 สรุปวิเคราะห์สินเชื่อ: ${c.name || 'ไม่ระบุชื่อ'}`,
-                `• ประเภทอาชีพ: ${modeLabel}`,
-                `• รายได้สุทธิประเมิน: ${formatMoney(comp.netIncome)} บาท/เดือน`,
-                `• ภาระหนี้รวม (เดิม+ใหม่): ${formatMoney(comp.totalDebt)} บาท/เดือน (DSR ${comp.dsr.toFixed(1)}%)`,
-                `----------------------------------------`
-            ];
-
-            DOC_CATEGORIES.forEach(d => {
-                const item = c.notes[d.key] || { status: 'pending', ref: '', note: '' };
-                if (item.status === 'na') return;
-                const icon = item.status === 'verified' ? '✅' : item.status === 'issue' ? '⚠️' : '⏳';
-                const refTxt = item.ref ? ` [อ้างอิง: ${maskSensitiveString(item.ref)}]` : '';
-                const noteTxt = item.note ? ` — ${maskSensitiveString(item.note)}` : '';
-                lines.push(`${icon} ${d.label}${refTxt}${noteTxt}`);
-            });
-
-            document.getElementById('consolidated-summary-preview').textContent = lines.join('\n');
-        }
-
-        function copyFullSummaryNote() {
-            const text = document.getElementById('consolidated-summary-preview').textContent;
-            copyTextSafe(text, 'คัดลอกสรุปผลวิเคราะห์สินเชื่อแล้ว');
-        }
-
-        // ==================== UI RENDERERS ====================
-        function renderCaseSidebar() {
-            const container = document.getElementById('case-list-container');
-            document.getElementById('case-count-badge').textContent = `${casesList.length} เคส`;
-
-            container.innerHTML = casesList.map(c => {
-                const isActive = c.id === activeCaseId;
-                const net = c._computed ? formatMoney(c._computed.netIncome) : '0.00';
-                return `
-                    <div onclick="selectCase('${c.id}')" class="p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between gap-2 ${
-                        isActive
-                            ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
-                            : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
-                    }">
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-extrabold truncate">${c.name || 'เคสไม่มีชื่อ'}</p>
-                            <p class="text-[11px] font-num mt-0.5 ${isActive ? 'text-emerald-300' : 'text-slate-500'}">รายได้สุทธิ: ${net} บ.</p>
-                        </div>
-                        <button type="button" onclick="deleteCase('${c.id}', event)" class="p-1.5 rounded-lg ${isActive ? 'text-slate-400 hover:text-rose-300 hover:bg-slate-800' : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'}" title="ลบเคสนี้">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                `;
-            }).join('');
-            lucide.createIcons();
-        }
-
-        function renderDocTabsAndEditor() {
-            const c = getActiveCase();
-            if (!c) return;
-
-            const tabsContainer = document.getElementById('doc-tabs-container');
-            tabsContainer.innerHTML = DOC_CATEGORIES.map(d => {
-                const item = c.notes[d.key] || { status: 'pending' };
-                const isActive = d.key === activeDocKey;
-                const dotColor = item.status === 'verified' ? 'bg-emerald-500' : item.status === 'issue' ? 'bg-amber-500' : item.status === 'na' ? 'bg-slate-300' : 'bg-blue-400';
-                return `
-                    <button type="button" onclick="selectDocTab('${d.key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
-                        isActive ? 'doc-tab-active' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }">
-                        <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-                        <span>${d.label}</span>
-                    </button>
-                `;
-            }).join('');
-
-            const meta = DOC_CATEGORIES.find(d => d.key === activeDocKey) || DOC_CATEGORIES[0];
-            const activeData = c.notes[activeDocKey] || { status: 'pending', ref: '', note: '' };
-            document.getElementById('active-doc-title').textContent = meta.label;
-            document.getElementById('active-doc-status').value = activeData.status || 'pending';
-            document.getElementById('active-doc-ref').value = activeData.ref || '';
-            document.getElementById('active-doc-note').value = activeData.note || '';
-        }
-
-        function renderAllUI() {
-            const c = getActiveCase();
-            if (!c) return;
-
-            document.getElementById('active-case-name').value = c.name || '';
-            document.getElementById('sal-base').value = c.calc.salBase || '';
-            document.getElementById('sal-fixed-allow').value = c.calc.salFixedAllow || '';
-            document.getElementById('sal-var-months').value = c.calc.salVarMonths || '6';
-            document.querySelectorAll('[data-sal-m]').forEach(el => {
-                el.value = c.calc.salVarArr[Number(el.dataset.salM)] || '';
-            });
-            document.getElementById('sal-var-pct').value = c.calc.salVarPct || '50';
-            document.getElementById('sal-bonus').value = c.calc.salBonus || '';
-            document.getElementById('sal-deduct').value = c.calc.salDeduct || '';
-
-            document.querySelectorAll('[data-biz-m]').forEach(el => {
-                el.value = c.calc.bizArr[Number(el.dataset.bizM)] || '';
-            });
-            document.getElementById('biz-margin').value = c.calc.bizMargin || '20';
-            document.getElementById('biz-fixed-cost').value = c.calc.bizFixedCost || '';
-
-            document.getElementById('free-daily').value = c.calc.freeDaily || '';
-            document.getElementById('free-days').value = c.calc.freeDays || '26';
-            document.getElementById('free-expense-pct').value = c.calc.freeExpensePct || '30';
-
-            document.getElementById('existing-debt').value = c.calc.existingDebt || '';
-            document.getElementById('new-installment').value = c.calc.newInstallment || '';
-
-            switchCalcMode(c.mode || 'salary');
-            renderDocTabsAndEditor();
-            renderCaseSidebar();
-        }
-
-        // ==================== SECURITY LOCK, RAM WIPE & AUTO-LOCK ====================
         function lockScreenNow() {
-            // Wipe sensitive decrypted cases and PIN from RAM immediately
-            currentSecretPin = '';
-            casesList = [];
+            clearTimeout(inactivityTimer);
+            // Wipe decrypted cases and PIN from RAM immediately
+            cases = [];
+            activeCaseId = null;
+            vaultSecretPin = '';
+
+            // Clear DOM fields
             document.getElementById('case-list-container').innerHTML = '';
-            document.getElementById('consolidated-summary-preview').textContent = '';
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-ref').value = '';
+            document.getElementById('cust-job').value = '';
+            document.getElementById('credit-note-textarea').value = '';
+
+            document.getElementById('lock-user-email').textContent = currentUser ? currentUser.email : '';
             document.getElementById('unlock-pin-input').value = '';
-            document.getElementById('unlock-error-box').classList.add('hidden');
-            document.getElementById('lock-overlay').classList.remove('hidden');
+            document.getElementById('unlock-error').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
         }
 
-        async function handleUnlockSubmit(e) {
+        async function handleUnlockScreen(e) {
             e.preventDefault();
             const pin = document.getElementById('unlock-pin-input').value.trim();
-            const errBox = document.getElementById('unlock-error-box');
             if (!pin) return;
-
-            errBox.classList.add('hidden');
-            currentSecretPin = pin;
-            document.getElementById('unlock-pin-input').value = '';
-
-            try {
-                await loadEncryptedVaultFromCloud();
-                if (casesList.length > 0) {
-                    document.getElementById('lock-overlay').classList.add('hidden');
-                    resetInactivityTimer();
-                    showToast('ปลดล็อกและถอดรหัสข้อมูลเรียบร้อย');
-                }
-            } catch (_) {
-                currentSecretPin = '';
-                errBox.textContent = 'รหัสลับชั้นที่ 2 ไม่ถูกต้อง';
-                errBox.classList.remove('hidden');
-            }
+            vaultSecretPin = pin;
+            document.getElementById('lock-screen').classList.add('hidden');
+            resetInactivityTimer();
+            await syncFromCloud(false);
         }
 
         function logoutUser() {
-            clearInterval(pollSyncInterval);
             clearTimeout(inactivityTimer);
             currentUser = null;
-            currentSessionPassword = '';
-            currentSecretPin = '';
-            casesList = [];
-            document.getElementById('case-list-container').innerHTML = '';
-            document.getElementById('consolidated-summary-preview').textContent = '';
-            document.getElementById('lock-overlay').classList.add('hidden');
+            vaultPassword = '';
+            vaultSecretPin = '';
+            cases = [];
+            activeCaseId = null;
+
+            document.getElementById('lock-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
-            showToast('ออกจากระบบและล้างข้อมูลในหน่วยความจำทั้งหมดแล้ว');
+            showToast('ออกจากระบบและล้างข้อมูลออกจากหน่วยความจำแล้ว');
         }
 
-        function resetInactivityTimer() {
-            clearTimeout(inactivityTimer);
-            if (!currentUser || !currentSecretPin) return;
-            // Auto-lock after 5 minutes of inactivity
-            inactivityTimer = setTimeout(() => {
-                lockScreenNow();
-                showToast('ล็อกหน้าจออัตโนมัติเนื่องจากไม่มีการใช้งาน 5 นาที');
-            }, 5 * 60 * 1000);
-        }
-
-        function startSecurityMonitors() {
-            ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
-                window.addEventListener(evt, resetInactivityTimer, { passive: true });
-            });
+        function enterAppWorkspace() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('lock-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            document.getElementById('header-user-email').textContent = currentUser.email;
             resetInactivityTimer();
-
-            clearInterval(pollSyncInterval);
-            pollSyncInterval = setInterval(() => {
-                if (currentUser && currentSecretPin && !saveDebounceTimer) {
-                    loadEncryptedVaultFromCloud(true);
-                }
-            }, 15000);
+            syncFromCloud(false);
         }
 
+        // ==================== CASE MANAGEMENT & CALCULATOR LOGIC ====================
+        function createNewCase(syncImmediately = true) {
+            const newCase = {
+                id: 'case_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                date: getTodayIso(),
+                updatedAt: Date.now(),
+                name: '',
+                ref: '',
+                job: '',
+                calcMode: 'monthly',
+                dailyRate: '',
+                dailyDays: 26,
+                incomes: [
+                    { label: 'รายได้หลัก / เงินเดือน / ยอดขาย', amount: '' },
+                    { label: 'รายได้เสริม / ค่าคอมมิชชั่น', amount: '' }
+                ],
+                expenses: [
+                    { label: 'ค่าครองชีพ / ต้นทุนกิจการ', amount: '' },
+                    { label: 'ภาระผ่อนสินเชื่อเดิม (บูโร)', amount: '' }
+                ],
+                newInstallment: '',
+                note: ''
+            };
+            cases.unshift(newCase);
+            activeCaseId = newCase.id;
+            loadCaseIntoEditor(newCase.id);
+            renderCaseList();
+            if (syncImmediately) saveCurrentCaseToCloud(false);
+        }
+
+        function loadCaseIntoEditor(caseId) {
+            const c = cases.find(item => item.id === caseId);
+            if (!c) return;
+            activeCaseId = c.id;
+
+            document.getElementById('active-case-date-badge').textContent = `วันที่: ${c.date}`;
+            document.getElementById('cust-name').value = c.name || '';
+            document.getElementById('cust-ref').value = c.ref || '';
+            document.getElementById('cust-job').value = c.job || '';
+            document.getElementById('daily-rate').value = c.dailyRate || '';
+            document.getElementById('daily-days').value = c.dailyDays || 26;
+            document.getElementById('new-installment').value = c.newInstallment || '';
+            document.getElementById('credit-note-textarea').value = c.note || '';
+
+            setCalcMode(c.calcMode || 'monthly', false);
+            renderIncomeRows(c.incomes || []);
+            renderExpenseRows(c.expenses || []);
+            recalculateAll(false);
+            renderCaseList();
+        }
+
+        function setCalcMode(mode, triggerSave = true) {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (c) c.calcMode = mode;
+
+            const btnMonthly = document.getElementById('calc-mode-monthly');
+            const btnDaily = document.getElementById('calc-mode-daily');
+            const dailyBox = document.getElementById('daily-multiplier-box');
+
+            if (mode === 'daily') {
+                btnDaily.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-navy-900 shadow-sm transition';
+                btnMonthly.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition';
+                dailyBox.classList.remove('hidden');
+            } else {
+                btnMonthly.className = 'px-2.5 py-1 text-xs font-bold rounded-lg bg-white text-navy-900 shadow-sm transition';
+                btnDaily.className = 'px-2.5 py-1 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800 transition';
+                dailyBox.classList.add('hidden');
+            }
+            recalculateAll(triggerSave);
+        }
+
+        function renderIncomeRows(incomes) {
+            const container = document.getElementById('income-rows-container');
+            container.innerHTML = incomes.map((row, idx) => `
+                <div class="flex items-center gap-1.5">
+                    <input type="text" value="${escapeHtml(row.label)}" oninput="updateRowField('incomes', ${idx}, 'label', this.value)"
+                        placeholder="ชื่อรายการรายได้" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-xl border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="number" value="${row.amount}" oninput="updateRowField('incomes', ${idx}, 'amount', this.value)"
+                        placeholder="0" class="w-28 px-2.5 py-1.5 text-xs font-bold text-right rounded-xl border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    ${incomes.length > 1 ? `<button type="button" onclick="removeRow('incomes', ${idx})" class="p-1 text-slate-400 hover:text-rose-600 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderExpenseRows(expenses) {
+            const container = document.getElementById('expense-rows-container');
+            container.innerHTML = expenses.map((row, idx) => `
+                <div class="flex items-center gap-1.5">
+                    <input type="text" value="${escapeHtml(row.label)}" oninput="updateRowField('expenses', ${idx}, 'label', this.value)"
+                        placeholder="ชื่อรายการภาระ" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    <input type="number" value="${row.amount}" oninput="updateRowField('expenses', ${idx}, 'amount', this.value)"
+                        placeholder="0" class="w-28 px-2.5 py-1.5 text-xs font-bold text-right rounded-xl border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                    ${expenses.length > 1 ? `<button type="button" onclick="removeRow('expenses', ${idx})" class="p-1 text-slate-400 hover:text-rose-600 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addIncomeRow() {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+            c.incomes.push({ label: '', amount: '' });
+            renderIncomeRows(c.incomes);
+        }
+
+        function addExpenseRow() {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+            c.expenses.push({ label: '', amount: '' });
+            renderExpenseRows(c.expenses);
+        }
+
+        function removeRow(type, idx) {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+            c[type].splice(idx, 1);
+            if (type === 'incomes') renderIncomeRows(c.incomes);
+            else renderExpenseRows(c.expenses);
+            recalculateAll(true);
+        }
+
+        function updateRowField(type, idx, field, val) {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c || !c[type][idx]) return;
+            c[type][idx][field] = val;
+            recalculateAll(true);
+        }
+
+        function handleFieldChange() {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+            c.name = document.getElementById('cust-name').value;
+            c.ref = document.getElementById('cust-ref').value;
+            c.job = document.getElementById('cust-job').value;
+            c.note = document.getElementById('credit-note-textarea').value;
+            c.updatedAt = Date.now();
+            renderCaseList();
+            scheduleAutoSave();
+        }
+
+        function recalculateAll(triggerSave = true) {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+
+            c.dailyRate = document.getElementById('daily-rate').value;
+            c.dailyDays = document.getElementById('daily-days').value;
+            c.newInstallment = document.getElementById('new-installment').value;
+
+            let dailyTotal = 0;
+            if (c.calcMode === 'daily') {
+                const rate = parseFloat(c.dailyRate) || 0;
+                const days = parseFloat(c.dailyDays) || 0;
+                dailyTotal = rate * days;
+                document.getElementById('daily-total-display').textContent = `${dailyTotal.toLocaleString()} บาท`;
+            }
+
+            const rowsIncome = c.incomes.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+            const totalIncome = dailyTotal + rowsIncome;
+            const totalExpense = c.expenses.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+            const newInst = parseFloat(c.newInstallment) || 0;
+
+            const netIncome = totalIncome - totalExpense - newInst;
+            const dsr = totalIncome > 0 ? (((totalExpense + newInst) / totalIncome) * 100) : 0;
+
+            document.getElementById('total-income-display').textContent = `${totalIncome.toLocaleString()} บาท`;
+            document.getElementById('total-expense-display').textContent = `${totalExpense.toLocaleString()} บาท`;
+            document.getElementById('net-income-display').textContent = `${netIncome.toLocaleString()} บาท`;
+            document.getElementById('dsr-display').textContent = `${dsr.toFixed(1)}%`;
+
+            const statusCard = document.getElementById('dsr-status-card');
+            const statusText = document.getElementById('dsr-status-text');
+            if (totalIncome === 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-slate-800 mt-0.5';
+                statusText.textContent = 'รอระบุรายได้';
+            } else if (dsr <= 60 && netIncome > 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-emerald-700 mt-0.5';
+                statusText.textContent = 'ผ่านเกณฑ์ (DSR ดีมาก)';
+            } else if (dsr <= 75 && netIncome >= 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-amber-700 mt-0.5';
+                statusText.textContent = 'พิจารณาเพิ่มเติม (DSR ปานกลาง)';
+            } else {
+                statusCard.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-rose-700 mt-0.5';
+                statusText.textContent = 'ภาระหนี้สูงเกินเกณฑ์';
+            }
+
+            c.updatedAt = Date.now();
+            if (triggerSave) scheduleAutoSave();
+        }
+
+        function scheduleAutoSave() {
+            clearTimeout(autoSaveTimer);
+            const indicator = document.getElementById('save-indicator');
+            if (indicator) indicator.textContent = 'มีการแก้ไข...';
+            autoSaveTimer = setTimeout(() => {
+                saveCurrentCaseToCloud(false);
+            }, 1500);
+        }
+
+        function renderCaseList() {
+            const container = document.getElementById('case-list-container');
+            const filterMode = document.getElementById('filter-date-mode').value;
+            const search = document.getElementById('search-case-input').value.trim().toLowerCase();
+            const today = getTodayIso();
+
+            const filtered = cases.filter(c => {
+                if (filterMode === 'today' && c.date !== today) return false;
+                if (search) {
+                    const matchName = (c.name || '').toLowerCase().includes(search);
+                    const matchRef = (c.ref || '').toLowerCase().includes(search);
+                    return matchName || matchRef;
+                }
+                return true;
+            });
+
+            document.getElementById('case-count-label').textContent = `แสดง ${filtered.length} จาก ${cases.length} เคส`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ไม่พบเคสตามเงื่อนไขที่เลือก</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const isActive = c.id === activeCaseId;
+                const displayName = c.name ? escapeHtml(c.name) : 'ลูกค้าใหม่ (ยังไม่ระบุชื่อ)';
+                const displayRef = c.ref ? escapeHtml(c.ref) : 'ไม่ระบุเลขสัญญา';
+                return `
+                    <div onclick="loadCaseIntoEditor('${c.id}')"
+                        class="p-3 rounded-2xl border cursor-pointer transition ${
+                            isActive
+                                ? 'bg-blue-50/80 border-blue-400 shadow-xs'
+                                : 'bg-slate-50/70 hover:bg-slate-100 border-slate-200/80'
+                        }">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-900 truncate">${displayName}</span>
+                            <span class="text-[10px] font-semibold text-slate-500 shrink-0">${c.date}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate mt-0.5">${displayRef}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== NOTE HELPERS & MODAL ====================
+        function appendNoteSnippet(snippet) {
+            const ta = document.getElementById('credit-note-textarea');
+            ta.value = ta.value ? `${ta.value.trim()}\n${snippet}` : snippet;
+            handleFieldChange();
+        }
+
+        function generateAutoSummaryNote() {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+            const name = c.name || 'ลูกค้า';
+            const job = c.job || 'ไม่ระบุอาชีพ';
+            const totalInc = document.getElementById('total-income-display').textContent;
+            const totalExp = document.getElementById('total-expense-display').textContent;
+            const netInc = document.getElementById('net-income-display').textContent;
+            const dsr = document.getElementById('dsr-display').textContent;
+            const status = document.getElementById('dsr-status-text').textContent;
+
+            const summary = [
+                `[สรุปผลวิเคราะห์สินเชื่อเบื้องต้น]`,
+                `• ผู้ขอสินเชื่อ: ${name} (${job})`,
+                `• รายได้รวมต่อเดือน: ${totalInc}`,
+                `• ภาระหนี้และค่าใช้จ่ายรวม: ${totalExp}`,
+                `• รายได้สุทธิคงเหลือ: ${netInc} | อัตราส่วนภาระหนี้ (DSR): ${dsr}`,
+                `• ผลการประเมินเบื้องต้น: ${status}`
+            ].join('\n');
+
+            const ta = document.getElementById('credit-note-textarea');
+            ta.value = ta.value ? `${summary}\n\n${ta.value.trim()}` : summary;
+            handleFieldChange();
+            showToast('สร้างสรุปผลวิเคราะห์สินเชื่อเรียบร้อย');
+        }
+
+        function copySummaryNote() {
+            const note = document.getElementById('credit-note-textarea').value;
+            if (!note.trim()) {
+                showToast('ยังไม่มีข้อความในช่องโน้ตให้คัดลอก', 'error');
+                return;
+            }
+            copyTextSafe(note, 'คัดลอกโน้ตวิเคราะห์สินเชื่อแล้ว');
+        }
+
+        function updateRetentionPolicy(days) {
+            retentionDays = parseInt(days, 10) || 1;
+            showToast(`ตั้งค่าลบข้อมูลอัตโนมัติเมื่ออายุเกิน ${retentionDays} วัน`);
+            syncFromCloud(false);
+        }
+
+        function deleteCurrentCase() {
+            if (!activeCaseId) return;
+            openCustomModal('ลบเคสปัจจุบัน', 'คุณต้องการลบเคสลูกค้านี้ออกจากระบบและฐานข้อมูล Cloud อย่างถาวรใช่หรือไม่?', async () => {
+                const delId = activeCaseId;
+                cases = cases.filter(c => c.id !== delId);
+                await firestoreFetch(`${getFirestoreBaseUrl()}/${delId}`, { method: 'DELETE' }).catch(() => {});
+                if (cases.length === 0) {
+                    createNewCase(true);
+                } else {
+                    loadCaseIntoEditor(cases[0].id);
+                }
+                renderCaseList();
+                showToast('ลบเคสเรียบร้อยแล้ว');
+            });
+        }
+
+        function confirmPurgeAllCases() {
+            openCustomModal('ล้างข้อมูลเคสทั้งหมดทันที', 'เคสลูกค้าทั้งหมดในบัญชีนี้จะถูกลบออกจากฐานข้อมูล Cloud อย่างถาวร ยืนยันหรือไม่?', async () => {
+                for (const c of cases) {
+                    await firestoreFetch(`${getFirestoreBaseUrl()}/${c.id}`, { method: 'DELETE' }).catch(() => {});
+                }
+                cases = [];
+                createNewCase(true);
+                showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+            });
+        }
+
+        function openCustomModal(title, message, onConfirm) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.onclick = () => {
+                closeCustomModal();
+                onConfirm();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Initialize icons on load
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
         });
