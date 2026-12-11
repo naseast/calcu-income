@@ -47,7 +47,6 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -77,7 +76,6 @@
     <!-- ==================== 1. AUTHENTICATION & ZERO-KNOWLEDGE VAULT GATE ==================== -->
     <div id="auth-screen" class="min-h-screen bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
-            <!-- Header -->
             <div class="bg-navy-900 text-white px-6 py-6 text-center relative overflow-hidden">
                 <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center mx-auto mb-3 text-blue-400">
                     <i data-lucide="shield-check" class="w-6 h-6"></i>
@@ -86,7 +84,6 @@
                 <p class="text-xs text-slate-300 mt-1">Zero-Knowledge AES-256 Encryption • แยกบัญชีอิสระ</p>
             </div>
 
-            <!-- Tabs -->
             <div class="p-6">
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl mb-5">
                     <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-xs font-bold rounded-xl bg-white text-navy-900 shadow-sm transition">
@@ -97,10 +94,8 @@
                     </button>
                 </div>
 
-                <!-- Error / Status Box -->
                 <div id="auth-error" class="hidden mb-4 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium leading-relaxed"></div>
 
-                <!-- Form -->
                 <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">อีเมลผู้ใช้งาน (Email)</label>
@@ -150,7 +145,6 @@
                     </button>
                 </form>
 
-                <!-- Security Info Box -->
                 <div class="mt-5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1">
                     <div class="font-bold text-slate-800 flex items-center gap-1.5">
                         <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
@@ -238,9 +232,8 @@
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-                <!-- LEFT SIDEBAR: CASE LIST & RETENTION POLICY (4 Cols on Desktop) -->
+                <!-- LEFT SIDEBAR: CASE LIST & RETENTION POLICY -->
                 <aside class="lg:col-span-4 space-y-4 no-print">
-                    <!-- Case Manager Card -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4">
                         <div class="flex items-center justify-between gap-2 mb-3">
                             <div>
@@ -257,7 +250,6 @@
                             </button>
                         </div>
 
-                        <!-- Date Filter & Search -->
                         <div class="grid grid-cols-2 gap-2 mb-3">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 mb-1">กรองตามวันที่</label>
@@ -274,13 +266,9 @@
                             </div>
                         </div>
 
-                        <!-- Case List Container -->
-                        <div id="case-list-container" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
-                            <!-- Cases injected here -->
-                        </div>
+                        <div id="case-list-container" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- Auto-Purge & Security Retention Card -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
@@ -307,7 +295,7 @@
                     </div>
                 </aside>
 
-                <!-- RIGHT WORKSPACE: CALCULATOR & CREDIT ANALYSIS NOTE (8 Cols on Desktop) -->
+                <!-- RIGHT WORKSPACE: CALCULATOR & CREDIT ANALYSIS NOTE -->
                 <section class="lg:col-span-8 space-y-4">
                     <!-- Customer Info Header Card -->
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
@@ -316,20 +304,20 @@
                                 <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold" id="active-case-date-badge">วันที่: -</span>
                                 <span id="save-indicator" class="text-xs font-semibold text-slate-400">บันทึกอัตโนมัติ</span>
                             </div>
-                            <div class="flex items-center gap-2 no-print">
+                            <div class="flex items-center gap-1.5 no-print">
                                 <button type="button" onclick="saveCurrentCaseToCloud(true)"
-                                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
                                     <i data-lucide="save" class="w-3.5 h-3.5"></i>
                                     บันทึกเคสนี้
                                 </button>
-                                <button type="button" onclick="deleteCurrentCase()"
-                                    class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ลบเคสนี้">
+                                <button type="button" onclick="deleteCurrentCase()" title="ลบเคสนี้"
+                                    class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อ-นามสกุล ลูกค้า / ชื่อเล่น</label>
                                 <input type="text" id="cust-name" oninput="handleFieldChange()" placeholder="ระบุชื่อลูกค้า..."
@@ -344,6 +332,19 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">อาชีพ / ประเภทธุรกิจ</label>
                                 <input type="text" id="cust-job" oninput="handleFieldChange()" placeholder="เช่น ค้าขาย / พนักงานประจำ"
                                     class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-blue-800 mb-1">ประเภทสินเชื่อ (Product)</label>
+                                <select id="cust-product" onchange="handleProductChange(this.value)"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-blue-200 bg-blue-50/50 text-blue-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="สินเชื่อส่วนบุคคล / บัตรกดเงินสด">สินเชื่อส่วนบุคคล / บัตรกดเงินสด</option>
+                                    <option value="สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ">สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ</option>
+                                    <option value="สินเชื่อบ้าน / รีไฟแนนซ์">สินเชื่อบ้าน / รีไฟแนนซ์</option>
+                                    <option value="สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์">สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์</option>
+                                    <option value="อื่นๆ (ระบุเอง)">Product อื่นๆ (ระบุเอง)</option>
+                                </select>
+                                <input type="text" id="cust-product-custom" oninput="handleFieldChange()" placeholder="ระบุชื่อ Product อื่นๆ..."
+                                    class="hidden mt-1.5 w-full px-3 py-1.5 text-xs rounded-xl border border-blue-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
                         </div>
                     </div>
@@ -367,7 +368,6 @@
                             </div>
                         </div>
 
-                        <!-- Daily Multiplier Box (Shown only in Daily mode) -->
                         <div id="daily-multiplier-box" class="hidden mb-4 p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                             <div>
                                 <label class="block text-xs font-bold text-blue-900 mb-1">ยอดขาย / รายได้ต่อวัน (บาท)</label>
@@ -385,9 +385,7 @@
                             </div>
                         </div>
 
-                        <!-- Income Items -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Left Column: Income Sources -->
                             <div class="space-y-3 bg-emerald-50/40 p-3.5 rounded-2xl border border-emerald-200/70">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
@@ -396,16 +394,13 @@
                                     </span>
                                     <button type="button" onclick="addIncomeRow()" class="text-[11px] font-bold text-emerald-700 hover:underline no-print">+ เพิ่มรายการ</button>
                                 </div>
-                                <div id="income-rows-container" class="space-y-2">
-                                    <!-- Dynamic income rows -->
-                                </div>
+                                <div id="income-rows-container" class="space-y-2"></div>
                                 <div class="pt-2 border-t border-emerald-200/70 flex items-center justify-between">
                                     <span class="text-xs font-bold text-emerald-900">รวมรายได้ทั้งหมด</span>
                                     <span id="total-income-display" class="text-base font-extrabold text-emerald-700">0 บาท</span>
                                 </div>
                             </div>
 
-                            <!-- Right Column: Expenses & Debt Obligations -->
                             <div class="space-y-3 bg-rose-50/40 p-3.5 rounded-2xl border border-rose-200/70">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-bold text-rose-900 flex items-center gap-1.5">
@@ -414,9 +409,7 @@
                                     </span>
                                     <button type="button" onclick="addExpenseRow()" class="text-[11px] font-bold text-rose-700 hover:underline no-print">+ เพิ่มรายการ</button>
                                 </div>
-                                <div id="expense-rows-container" class="space-y-2">
-                                    <!-- Dynamic expense rows -->
-                                </div>
+                                <div id="expense-rows-container" class="space-y-2"></div>
                                 <div class="pt-2 border-t border-rose-200/70 flex items-center justify-between">
                                     <span class="text-xs font-bold text-rose-900">รวมภาระและค่าใช้จ่าย</span>
                                     <span id="total-expense-display" class="text-base font-extrabold text-rose-700">0 บาท</span>
@@ -424,7 +417,6 @@
                             </div>
                         </div>
 
-                        <!-- Loan Proposal & DSR Summary Bar -->
                         <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-4 gap-3">
                             <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">ค่างวดที่ขอสินเชื่อใหม่/เดือน</label>
@@ -467,16 +459,12 @@
                             </div>
                         </div>
 
-                        <!-- Quick Tag Templates -->
-                        <div class="flex flex-wrap gap-1.5 mb-3 no-print">
-                            <button type="button" onclick="appendNoteSnippet('• ตรวจสอบ Statement ย้อนหลัง 6 เดือน สอดคล้องกับรายได้จริง')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ Statement ตรง</button>
-                            <button type="button" onclick="appendNoteSnippet('• หน้าร้าน / กิจการเปิดดำเนินการจริง มีลูกค้าหมุนเวียนต่อเนื่อง')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ กิจการมีตัวตน</button>
-                            <button type="button" onclick="appendNoteSnippet('• ประวัติการชำระหนี้เดิมปกติ ไม่มียอดค้างชำระ')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ ประวัติชำระดี</button>
-                            <button type="button" onclick="appendNoteSnippet('• วัตถุประสงค์การขอสินเชื่อ: เสริมสภาพคล่องหมุนเวียนในกิจการ')"
-                                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+ เสริมสภาพคล่อง</button>
+                        <div class="mb-3 no-print space-y-2">
+                            <div class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+                                <i data-lucide="tags" class="w-3 h-3 text-blue-600"></i>
+                                หัวข้อจดโน้ตด่วนตาม Product:
+                            </div>
+                            <div id="product-quick-tags" class="flex flex-wrap gap-1.5"></div>
                         </div>
 
                         <textarea id="credit-note-textarea" rows="6" oninput="handleFieldChange()" onblur="maskSensitiveFieldOnBlur(this)"
@@ -488,7 +476,7 @@
         </main>
     </div>
 
-    <!-- Custom Confirm Modal (No browser alert/confirm) -->
+    <!-- Custom Confirm Modal -->
     <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
             <h3 id="modal-title" class="text-base font-bold text-slate-900">ยืนยันการทำรายการ</h3>
@@ -504,24 +492,24 @@
     <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border transition-all no-print"></div>
 
     <script>
-        // ==================== FIREBASE CONFIG (REST API - NO RECAPTCHA ENTERPRISE) ====================
+        // ==================== FIREBASE CONFIG ====================
         const FIREBASE_CONFIG = {
             apiKey: ["AIzaSyCIbLI2szUj8uU", "MFf48rB1ETKcoVypxT-g"].join(""),
             projectId: "calcu-income"
         };
 
-        // ==================== IN-MEMORY STATE (WIPED ON LOCK/LOGOUT) ====================
+        // ==================== IN-MEMORY STATE ====================
         let authMode = 'login';
-        let currentUser = null;      // { uid, email, idToken, refreshToken }
-        let vaultSecretPin = '';     // Secret Vault PIN in RAM only
-        let vaultPassword = '';      // Account Password in RAM only for AES key derivation
-        let cases = [];              // Decrypted cases in RAM
+        let currentUser = null;
+        let vaultSecretPin = '';
+        let vaultPassword = '';
+        let cases = [];
         let activeCaseId = null;
-        let retentionDays = 1;       // Default: 1 day (auto-purge yesterday's cases)
+        let retentionDays = 1;
         let autoSaveTimer = null;
         let inactivityTimer = null;
         let clipboardClearTimer = null;
-        const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes auto-lock
+        const INACTIVITY_TIMEOUT_MS = 5 * 60 * 1000;
 
         // ==================== UTILITY, CRYPTO & MASKING FUNCTIONS ====================
         function getTodayIso() {
@@ -568,8 +556,7 @@
 
         function maskSensitiveString(str) {
             if (!str) return '';
-            // Mask Thai National ID (13 digits with or without dashes) -> x-xxxx-xxxxx-12-3
-            let masked = str.replace(/\b\d[\d\s-]{10,15}\d\b/g, (match) => {
+            return str.replace(/\b\d[\d\s-]{10,15}\d\b/g, (match) => {
                 const digits = match.replace(/\D/g, '');
                 if (digits.length === 13) {
                     return `x-xxxx-xxxxx-${digits.slice(10, 12)}-${digits.slice(12)}`;
@@ -579,7 +566,6 @@
                 }
                 return match;
             });
-            return masked;
         }
 
         function maskSensitiveFieldOnBlur(inputEl) {
@@ -598,7 +584,6 @@
             el.type = el.type === 'password' ? 'text' : 'password';
         }
 
-        // Derive AES-GCM 256-bit key using PBKDF2 (350,000 iterations) from Password + Secret Vault PIN + UID salt
         async function deriveVaultKey(saltBytes) {
             const enc = new TextEncoder();
             const combinedSecret = `${vaultPassword}::${vaultSecretPin}::${currentUser.uid}`;
@@ -673,7 +658,7 @@
             return JSON.parse(dec.decode(plainBuf));
         }
 
-        // ==================== AUTHENTICATION (IDENTITY TOOLKIT REST API) ====================
+        // ==================== AUTHENTICATION ====================
         function switchAuthMode(mode) {
             authMode = mode;
             const tabLogin = document.getElementById('tab-login');
@@ -757,7 +742,6 @@
                 vaultPassword = password;
                 vaultSecretPin = pin;
 
-                // Clear sensitive inputs from DOM
                 document.getElementById('auth-password').value = '';
                 document.getElementById('auth-password-confirm').value = '';
                 document.getElementById('auth-vault-pin').value = '';
@@ -790,7 +774,7 @@
             }
         }
 
-        // ==================== FIRESTORE REST API (ZERO-KNOWLEDGE STORAGE) ====================
+        // ==================== FIRESTORE REST API ====================
         function getFirestoreBaseUrl() {
             return `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${currentUser.uid}/cases`;
         }
@@ -846,13 +830,11 @@
                     return;
                 }
 
-                // Apply Auto-Purge Retention Policy
                 const today = getTodayIso();
                 const validCases = [];
                 for (const c of loadedCases) {
                     const ageDays = Math.floor((new Date(today) - new Date(c.date || today)) / 86400000);
                     if (ageDays >= retentionDays) {
-                        // Purge expired case from Firestore
                         firestoreFetch(`${getFirestoreBaseUrl()}/${c.id}`, { method: 'DELETE' }).catch(() => {});
                     } else {
                         validCases.push(c);
@@ -919,7 +901,7 @@
             }
         }
 
-        // ==================== LOCK SCREEN, RAM WIPE & INACTIVITY TIMER ====================
+        // ==================== LOCK SCREEN & INACTIVITY TIMER ====================
         function resetInactivityTimer() {
             clearTimeout(inactivityTimer);
             if (currentUser && !document.getElementById('app-screen').classList.contains('hidden')) {
@@ -935,12 +917,10 @@
 
         function lockScreenNow() {
             clearTimeout(inactivityTimer);
-            // Wipe decrypted cases and PIN from RAM immediately
             cases = [];
             activeCaseId = null;
             vaultSecretPin = '';
 
-            // Clear DOM fields
             document.getElementById('case-list-container').innerHTML = '';
             document.getElementById('cust-name').value = '';
             document.getElementById('cust-ref').value = '';
@@ -995,6 +975,8 @@
                 name: '',
                 ref: '',
                 job: '',
+                product: 'สินเชื่อส่วนบุคคล / บัตรกดเงินสด',
+                productCustom: '',
                 calcMode: 'monthly',
                 dailyRate: '',
                 dailyDays: 26,
@@ -1025,6 +1007,18 @@
             document.getElementById('cust-name').value = c.name || '';
             document.getElementById('cust-ref').value = c.ref || '';
             document.getElementById('cust-job').value = c.job || '';
+
+            const prodSelect = document.getElementById('cust-product');
+            const prodCustom = document.getElementById('cust-product-custom');
+            prodSelect.value = c.product || 'สินเชื่อส่วนบุคคล / บัตรกดเงินสด';
+            prodCustom.value = c.productCustom || '';
+            if (prodSelect.value === 'อื่นๆ (ระบุเอง)') {
+                prodCustom.classList.remove('hidden');
+            } else {
+                prodCustom.classList.add('hidden');
+            }
+            renderProductQuickTags(prodSelect.value);
+
             document.getElementById('daily-rate').value = c.dailyRate || '';
             document.getElementById('daily-days').value = c.dailyDays || 26;
             document.getElementById('new-installment').value = c.newInstallment || '';
@@ -1115,100 +1109,170 @@
             recalculateAll(true);
         }
 
+        function recalculateAll(triggerSave = true) {
+            const c = cases.find(item => item.id === activeCaseId);
+            if (!c) return;
+
+            const dailyRate = parseFloat(document.getElementById('daily-rate').value) || 0;
+            const dailyDays = parseFloat(document.getElementById('daily-days').value) || 0;
+            c.dailyRate = document.getElementById('daily-rate').value;
+            c.dailyDays = document.getElementById('daily-days').value;
+
+            const dailyTotal = c.calcMode === 'daily' ? dailyRate * dailyDays : 0;
+            const dailyTotalEl = document.getElementById('daily-total-display');
+            if (dailyTotalEl) dailyTotalEl.textContent = `${dailyTotal.toLocaleString('th-TH')} บาท`;
+
+            const extraIncome = (c.incomes || []).reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+            const totalIncome = dailyTotal + extraIncome;
+
+            const totalExpense = (c.expenses || []).reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+            const newInst = parseFloat(document.getElementById('new-installment').value) || 0;
+            c.newInstallment = document.getElementById('new-installment').value;
+
+            const totalObligation = totalExpense + newInst;
+            const netIncome = totalIncome - totalObligation;
+            const dsr = totalIncome > 0 ? (totalObligation / totalIncome) * 100 : 0;
+
+            document.getElementById('total-income-display').textContent = `${totalIncome.toLocaleString('th-TH')} บาท`;
+            document.getElementById('total-expense-display').textContent = `${totalExpense.toLocaleString('th-TH')} บาท`;
+            document.getElementById('net-income-display').textContent = `${netIncome.toLocaleString('th-TH')} บาท`;
+            document.getElementById('dsr-display').textContent = `${dsr.toFixed(1)}%`;
+
+            const statusCard = document.getElementById('dsr-status-card');
+            const statusText = document.getElementById('dsr-status-text');
+
+            if (totalIncome <= 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-slate-800 mt-0.5';
+                statusText.textContent = 'รอระบุตัวเลข';
+            } else if (dsr <= 50 && netIncome > 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-emerald-800 mt-0.5';
+                statusText.textContent = 'ผ่านเกณฑ์ (DSR ดี)';
+            } else if (dsr <= 70 && netIncome > 0) {
+                statusCard.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-amber-800 mt-0.5';
+                statusText.textContent = 'พิจารณาเพิ่มเติม (ปานกลาง)';
+            } else {
+                statusCard.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col justify-center';
+                statusText.className = 'text-sm font-extrabold text-rose-800 mt-0.5';
+                statusText.textContent = 'ภาระสูง / เกินเกณฑ์';
+            }
+
+            if (triggerSave) {
+                c.updatedAt = Date.now();
+                scheduleAutoSave();
+            }
+        }
+
+        function scheduleAutoSave() {
+            clearTimeout(autoSaveTimer);
+            const indicator = document.getElementById('save-indicator');
+            if (indicator) indicator.textContent = 'รอซิงก์...';
+            autoSaveTimer = setTimeout(() => {
+                saveCurrentCaseToCloud(false);
+            }, 1200);
+        }
+
+        function appendNoteSnippet(snippet) {
+            const ta = document.getElementById('credit-note-textarea');
+            if (!ta) return;
+            ta.value = ta.value.trim() ? `${ta.value.trim()}\n${snippet}` : snippet;
+            handleFieldChange();
+        }
+
         function handleFieldChange() {
             const c = cases.find(item => item.id === activeCaseId);
             if (!c) return;
             c.name = document.getElementById('cust-name').value;
             c.ref = document.getElementById('cust-ref').value;
             c.job = document.getElementById('cust-job').value;
+            c.product = document.getElementById('cust-product').value;
+            c.productCustom = document.getElementById('cust-product-custom').value;
             c.note = document.getElementById('credit-note-textarea').value;
             c.updatedAt = Date.now();
             renderCaseList();
             scheduleAutoSave();
         }
 
-        function recalculateAll(triggerSave = true) {
-            const c = cases.find(item => item.id === activeCaseId);
-            if (!c) return;
-
-            c.dailyRate = document.getElementById('daily-rate').value;
-            c.dailyDays = document.getElementById('daily-days').value;
-            c.newInstallment = document.getElementById('new-installment').value;
-
-            let dailyTotal = 0;
-            if (c.calcMode === 'daily') {
-                const rate = parseFloat(c.dailyRate) || 0;
-                const days = parseFloat(c.dailyDays) || 0;
-                dailyTotal = rate * days;
-                document.getElementById('daily-total-display').textContent = `${dailyTotal.toLocaleString()} บาท`;
-            }
-
-            const rowsIncome = c.incomes.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
-            const totalIncome = dailyTotal + rowsIncome;
-            const totalExpense = c.expenses.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
-            const newInst = parseFloat(c.newInstallment) || 0;
-
-            const netIncome = totalIncome - totalExpense - newInst;
-            const dsr = totalIncome > 0 ? (((totalExpense + newInst) / totalIncome) * 100) : 0;
-
-            document.getElementById('total-income-display').textContent = `${totalIncome.toLocaleString()} บาท`;
-            document.getElementById('total-expense-display').textContent = `${totalExpense.toLocaleString()} บาท`;
-            document.getElementById('net-income-display').textContent = `${netIncome.toLocaleString()} บาท`;
-            document.getElementById('dsr-display').textContent = `${dsr.toFixed(1)}%`;
-
-            const statusCard = document.getElementById('dsr-status-card');
-            const statusText = document.getElementById('dsr-status-text');
-            if (totalIncome === 0) {
-                statusCard.className = 'p-3 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col justify-center';
-                statusText.className = 'text-sm font-extrabold text-slate-800 mt-0.5';
-                statusText.textContent = 'รอระบุรายได้';
-            } else if (dsr <= 60 && netIncome > 0) {
-                statusCard.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col justify-center';
-                statusText.className = 'text-sm font-extrabold text-emerald-700 mt-0.5';
-                statusText.textContent = 'ผ่านเกณฑ์ (DSR ดีมาก)';
-            } else if (dsr <= 75 && netIncome >= 0) {
-                statusCard.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col justify-center';
-                statusText.className = 'text-sm font-extrabold text-amber-700 mt-0.5';
-                statusText.textContent = 'พิจารณาเพิ่มเติม (DSR ปานกลาง)';
+        function handleProductChange(val) {
+            const customInput = document.getElementById('cust-product-custom');
+            if (val === 'อื่นๆ (ระบุเอง)') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
             } else {
-                statusCard.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col justify-center';
-                statusText.className = 'text-sm font-extrabold text-rose-700 mt-0.5';
-                statusText.textContent = 'ภาระหนี้สูงเกินเกณฑ์';
+                customInput.classList.add('hidden');
             }
-
-            c.updatedAt = Date.now();
-            if (triggerSave) scheduleAutoSave();
+            renderProductQuickTags(val);
+            handleFieldChange();
         }
 
-        function scheduleAutoSave() {
-            clearTimeout(autoSaveTimer);
-            const indicator = document.getElementById('save-indicator');
-            if (indicator) indicator.textContent = 'มีการแก้ไข...';
-            autoSaveTimer = setTimeout(() => {
-                saveCurrentCaseToCloud(false);
-            }, 1500);
+        const PRODUCT_QUICK_TAGS_MAP = {
+            'สินเชื่อส่วนบุคคล / บัตรกดเงินสด': [
+                '• ตรวจสอบ Statement ย้อนหลัง 6 เดือน สอดคล้องกับรายได้จริง',
+                '• สลิปเงินเดือน / หนังสือรับรองเงินเดือน ครบถ้วนถูกต้อง',
+                '• ประวัติการชำระหนี้เดิมปกติ ไม่มียอดค้างชำระ (NCB ปกติ)',
+                '• วัตถุประสงค์: ใช้จ่ายอุปโภคบริโภค / หมุนเวียนส่วนบุคคล'
+            ],
+            'สินเชื่อจำนำทะเบียนรถ / เช่าซื้อ': [
+                '• เล่มทะเบียนตัวจริงครบถ้วน ชื่อผู้ถือกรรมสิทธิ์ตรงกับผู้ขอสินเชื่อ',
+                '• ตรวจสภาพรถ / เลขตัวถัง / เลขเครื่องยนต์ ตรงตามเล่มทะเบียน',
+                '• ประเมินราคาหลักประกันรถยนต์ / รถจักรยานยนต์ เรียบร้อย',
+                '• มีความสามารถในการผ่อนชำระค่างวดรถตามเกณฑ์'
+            ],
+            'สินเชื่อบ้าน / รีไฟแนนซ์': [
+                '• เอกสารโฉนดที่ดิน / ราคาประเมินหลักทรัพย์ เรียบร้อย',
+                '• ผ่อนชำระสินเชื่อเดิมตรงเวลาต่อเนื่องเกิน 12-36 เดือน',
+                '• กู้ร่วมกับคู่สมรส / บุคคลในครอบครัว รายได้รวมผ่านเกณฑ์',
+                '• วัตถุประสงค์: ซื้อที่อยู่อาศัย / รีไฟแนนซ์ลดดอกเบี้ย'
+            ],
+            'สินเชื่อธุรกิจ / SME / นาโนไฟแนนซ์': [
+                '• หน้าร้าน / กิจการเปิดดำเนินการจริง มีลูกค้าหมุนเวียนต่อเนื่อง',
+                '• บิลซื้อ-ขาย / รายรับรายจ่ายประจำวัน สอดคล้องกับยอดเดินบัญชี',
+                '• อายุกิจการเกิน 1 ปี มีทำเลที่ตั้งชัดเจนตรวจสอบได้',
+                '• วัตถุประสงค์: เสริมสภาพคล่องหมุนเวียนในกิจการ / สต๊อกสินค้า'
+            ],
+            'อื่นๆ (ระบุเอง)': [
+                '• ตรวจสอบเอกสารแสดงรายได้และ Statement ย้อนหลังครบถ้วน',
+                '• ข้อมูลการติดต่อและที่อยู่ปัจจุบันชัดเจน',
+                '• ประวัติการชำระหนี้ปกติ ไม่มีประวัติเสียหาย',
+                '• สรุปความเห็นเจ้าหน้าที่สินเชื่อ: เห็นควรอนุมัติตามวงเงิน'
+            ]
+        };
+
+        function renderProductQuickTags(productName) {
+            const container = document.getElementById('product-quick-tags');
+            if (!container) return;
+            const tags = PRODUCT_QUICK_TAGS_MAP[productName] || PRODUCT_QUICK_TAGS_MAP['อื่นๆ (ระบุเอง)'];
+            container.innerHTML = tags.map(t => {
+                const shortLabel = t.replace(/^•\s*/, '').slice(0, 34) + (t.length > 36 ? '...' : '');
+                return `<button type="button" onclick="appendNoteSnippet('${escapeHtml(t)}')"
+                    class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200/70 text-[11px] font-semibold text-blue-800 transition">+ ${escapeHtml(shortLabel)}</button>`;
+            }).join('');
         }
 
         function renderCaseList() {
             const container = document.getElementById('case-list-container');
+            const countLabel = document.getElementById('case-count-label');
+            if (!container) return;
+
             const filterMode = document.getElementById('filter-date-mode').value;
-            const search = document.getElementById('search-case-input').value.trim().toLowerCase();
+            const query = document.getElementById('search-case-input').value.trim().toLowerCase();
             const today = getTodayIso();
 
             const filtered = cases.filter(c => {
                 if (filterMode === 'today' && c.date !== today) return false;
-                if (search) {
-                    const matchName = (c.name || '').toLowerCase().includes(search);
-                    const matchRef = (c.ref || '').toLowerCase().includes(search);
-                    return matchName || matchRef;
+                if (query) {
+                    const hay = `${c.name || ''} ${c.ref || ''} ${c.job || ''} ${c.product || ''} ${c.productCustom || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
                 }
                 return true;
             });
 
-            document.getElementById('case-count-label').textContent = `แสดง ${filtered.length} จาก ${cases.length} เคส`;
+            if (countLabel) countLabel.textContent = `แสดง ${filtered.length} จาก ${cases.length} เคส`;
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ไม่พบเคสตามเงื่อนไขที่เลือก</div>`;
+                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">ไม่พบเคสที่ตรงกับเงื่อนไข</div>`;
                 return;
             }
 
@@ -1216,6 +1280,7 @@
                 const isActive = c.id === activeCaseId;
                 const displayName = c.name ? escapeHtml(c.name) : 'ลูกค้าใหม่ (ยังไม่ระบุชื่อ)';
                 const displayRef = c.ref ? escapeHtml(c.ref) : 'ไม่ระบุเลขสัญญา';
+                const prodLabel = c.product === 'อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || '');
                 return `
                     <div onclick="loadCaseIntoEditor('${c.id}')"
                         class="p-3 rounded-2xl border cursor-pointer transition ${
@@ -1227,17 +1292,13 @@
                             <span class="text-xs font-bold text-slate-900 truncate">${displayName}</span>
                             <span class="text-[10px] font-semibold text-slate-500 shrink-0">${c.date}</span>
                         </div>
-                        <div class="text-[11px] text-slate-500 truncate mt-0.5">${displayRef}</div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <span class="text-[11px] text-slate-500 truncate">${displayRef}</span>
+                            ${prodLabel ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-blue-800 truncate max-w-[120px]">${escapeHtml(prodLabel)}</span>` : ''}
+                        </div>
                     </div>
                 `;
             }).join('');
-        }
-
-        // ==================== NOTE HELPERS & MODAL ====================
-        function appendNoteSnippet(snippet) {
-            const ta = document.getElementById('credit-note-textarea');
-            ta.value = ta.value ? `${ta.value.trim()}\n${snippet}` : snippet;
-            handleFieldChange();
         }
 
         function generateAutoSummaryNote() {
@@ -1245,6 +1306,7 @@
             if (!c) return;
             const name = c.name || 'ลูกค้า';
             const job = c.job || 'ไม่ระบุอาชีพ';
+            const product = c.product === 'อื่นๆ (ระบุเอง)' && c.productCustom ? c.productCustom : (c.product || 'สินเชื่อทั่วไป');
             const totalInc = document.getElementById('total-income-display').textContent;
             const totalExp = document.getElementById('total-expense-display').textContent;
             const netInc = document.getElementById('net-income-display').textContent;
@@ -1253,6 +1315,7 @@
 
             const summary = [
                 `[สรุปผลวิเคราะห์สินเชื่อเบื้องต้น]`,
+                `• ประเภทสินเชื่อ (Product): ${product}`,
                 `• ผู้ขอสินเชื่อ: ${name} (${job})`,
                 `• รายได้รวมต่อเดือน: ${totalInc}`,
                 `• ภาระหนี้และค่าใช้จ่ายรวม: ${totalExp}`,
@@ -1331,7 +1394,6 @@
                 .replace(/"/g, '&quot;');
         }
 
-        // Initialize icons on load
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
         });
