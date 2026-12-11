@@ -50,6 +50,16 @@
             font-family: 'Prompt', sans-serif;
         }
         input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-brand-500 selection:text-white">
     <!-- ==================== SECURE FIREBASE LOGIN & REGISTER SCREEN ==================== -->
     <div id="login-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-navy-900 to-brand-900 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
@@ -119,6 +129,36 @@
         </div>
     </div>
 
+    <!-- ==================== PRIVACY MASK & AUTO-LOCK OVERLAY ==================== -->
+    <div id="privacy-lock-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-200">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <div class="space-y-1">
+                <h3 class="text-base font-bold text-navy-900">ล็อกหน้าจออัตโนมัติเพื่อคุ้มครองข้อมูลลูกค้า</h3>
+                <p id="privacy-lock-reason" class="text-xs text-slate-500">ไม่มีการใช้งานเกิน 15 นาที ระบบได้ซ่อนข้อมูลลูกค้าไว้ชั่วคราว</p>
+            </div>
+            <form onsubmit="unlockPrivacyOverlay(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านบัญชีของคุณเพื่อเปิดหน้าจอ</label>
+                    <input type="password" id="privacy-unlock-password" required
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        placeholder="กรอกรหัสผ่านของคุณ">
+                </div>
+                <div id="privacy-unlock-error" class="hidden text-xs font-bold text-rose-600"></div>
+                <div class="flex gap-2">
+                    <button type="button" onclick="logoutUser()" class="flex-1 py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">
+                        ออกจากระบบ
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl cursor-pointer">
+                        ปลดล็อกหน้าจอ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== PROTECTED APP SHELL ==================== -->
     <div id="app-protected-wrapper" class="hidden min-h-screen flex flex-col">
 
@@ -136,11 +176,14 @@
                     <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span> กำลังเชื่อมต่อ Cloud...
                 </span>
                 <span id="user-email-badge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-emerald-300 border border-slate-700">
-                    chonlathan1212@gmail.com
                 </span>
             </div>
 
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button type="button" onclick="lockScreenNow('ล็อกหน้าจอชั่วคราวโดยผู้ใช้งาน')" class="px-2.5 py-1 rounded-lg bg-amber-900/60 hover:bg-amber-800 text-amber-200 border border-amber-700/60 font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="ล็อกหน้าจอทันทีเมื่อลุกจากโต๊ะ">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span class="hidden sm:inline">ล็อกหน้าจอ</span>
+                </button>
                 <button type="button" onclick="openCloudSyncModal()" class="px-2.5 py-1 rounded-lg bg-sky-900/70 hover:bg-sky-800 text-sky-200 border border-sky-700/60 font-semibold transition-colors flex items-center gap-1 cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                     <span>ซิงก์มือถือ / สำรอง</span>
@@ -464,8 +507,8 @@
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขที่บัญชี</label>
-                                    <input type="text" id="doc2-accountNo" oninput="updateNoteField('doc2', 'accountNo', this.value)" placeholder="xxx-x-xxxxx-x"
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขที่บัญชี (ปกปิดอัตโนมัติเหลือ 4 ตัวท้าย)</label>
+                                    <input type="text" id="doc2-accountNo" onblur="maskSensitiveFieldOnBlur('doc2', 'accountNo', this)" oninput="updateNoteField('doc2', 'accountNo', this.value)" placeholder="xxx-x-xx78-9"
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
@@ -521,8 +564,8 @@
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขบัตรประชาชน (แนะนำระบุเฉพาะ 4 ตัวท้ายเพื่อความปลอดภัย)</label>
-                                    <input type="text" id="doc3-idNumber" maxlength="17" oninput="updateNoteField('doc3', 'idNumber', this.value)" placeholder="เช่น xxxx-45-6 (หรือเลขบัตร)"
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขบัตรประชาชน (ปกปิดอัตโนมัติเหลือ 4 ตัวท้าย)</label>
+                                    <input type="text" id="doc3-idNumber" maxlength="17" onblur="maskSensitiveFieldOnBlur('doc3', 'idNumber', this)" oninput="updateNoteField('doc3', 'idNumber', this.value)" placeholder="ระบุเฉพาะ 4 ตัวท้าย เช่น xxxx-89-0"
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
@@ -642,17 +685,17 @@
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขตัวถัง (Chassis No.)</label>
-                                    <input type="text" id="doc6-chassis" oninput="updateNoteField('doc6', 'chassis', this.value)" placeholder="ระบุเลขตัวถัง"
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">เลขตัวถัง / คัทซี</label>
+                                    <input type="text" id="doc6-chassis" oninput="updateNoteField('doc6', 'chassis', this.value)" placeholder="ระบุเลขคัทซี"
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-600 mb-1">วันสิ้นอายุภาษี</label>
-                                    <input type="text" id="doc6-taxExpiry" oninput="updateNoteField('doc6', 'taxExpiry', this.value)" placeholder="เช่น 20 ก.ย. 2569"
+                                    <input type="text" id="doc6-taxExpiry" oninput="updateNoteField('doc6', 'taxExpiry', this.value)" placeholder="เช่น 15 พ.ย. 2569"
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ผู้ถือกรรมสิทธิ์ / ผู้ครอบครอง</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้ถือกรรมสิทธิ์ / ผู้ครอบครอง</label>
                                     <input type="text" id="doc6-owner" oninput="updateNoteField('doc6', 'owner', this.value)" placeholder="ชื่อในเล่มทะเบียน"
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
                                 </div>
@@ -1343,7 +1386,7 @@
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 space-y-2.5">
                     <div class="font-bold text-emerald-950 text-sm">1. ซิงก์อัตโนมัติเฉพาะบัญชีของคุณ</div>
                     <p class="text-slate-700 leading-relaxed">
-                        ข้อมูลทั้งหมดถูกจัดเก็บในพื้นที่ส่วนตัวของบัญชี <strong id="modal-user-email">chonlathan1212@gmail.com</strong> และเข้ารหัสด้วย <strong>AES-GCM 256-bit</strong> ก่อนส่งขึ้น Cloud เพียงเปิดลิงก์เว็บนี้บนโทรศัพท์แล้วล็อกอินด้วยอีเมลและรหัสผ่านเดียวกัน ข้อมูลจะซิงก์ตรงกันทันที
+                        ข้อมูลทั้งหมดถูกจัดเก็บในพื้นที่ส่วนตัวของบัญชี <strong id="modal-user-email"></strong> และเข้ารหัสด้วย <strong>AES-GCM 256-bit (Random Salt + PBKDF2 250,000 รอบ)</strong> ก่อนส่งขึ้น Cloud เพียงเปิดลิงก์เว็บนี้บนโทรศัพท์แล้วล็อกอินด้วยอีเมลและรหัสผ่านเดียวกัน ข้อมูลจะซิงก์ตรงกันทันที
                     </p>
                     <button type="button" onclick="copyAppUrlLink()" class="w-full py-2.5 px-4 bg-navy-900 hover:bg-navy-800 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer">
                         <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -1351,12 +1394,13 @@
                     </button>
                 </div>
 
-                <!-- 2. Backup / Restore JSON -->
+                <!-- 2. Backup / Restore Encrypted JSON -->
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
-                    <div class="font-bold text-slate-800 text-sm">2. สำรอง / นำเข้าไฟล์ข้อมูลในเครื่อง (JSON Backup)</div>
+                    <div class="font-bold text-slate-800 text-sm">2. สำรอง / นำเข้าไฟล์ข้อมูลแบบเข้ารหัส (.enc.json)</div>
+                    <p class="text-[11px] text-slate-500">ไฟล์สำรองที่ดาวน์โหลดจะถูกเข้ารหัสด้วยรหัสผ่านของคุณ ไม่สามารถเปิดอ่านด้วยโปรแกรม Text ทั่วไปได้</p>
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" onclick="exportBackupJson()" class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl transition-colors cursor-pointer">
-                            ดาวน์โหลดไฟล์สำรอง
+                            ดาวน์โหลดไฟล์สำรองเข้ารหัส
                         </button>
                         <label class="py-2 px-3 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold rounded-xl transition-colors text-center cursor-pointer">
                             <span>นำเข้าไฟล์สำรอง</span>
@@ -1406,7 +1450,7 @@
     <!-- ==================== APPLICATION LOGIC & END-TO-END ENCRYPTED FIREBASE SYNC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, setPersistence, browserSessionPersistence, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Firebase Project Config (No passwords stored in code)
@@ -1420,11 +1464,12 @@
             measurementId: "G-X3T9KL17RL"
         };
 
-        const CRYPTO_PASS_SESSION_KEY = 'credit_calc_e2e_key_v1';
+        const CRYPTO_PASS_SESSION_KEY = 'credit_calc_e2e_key_v2';
+        const IDLE_LOCK_TIMEOUT_MS = 15 * 60 * 1000; // ล็อกหน้าจออัตโนมัติเมื่อไม่มีการใช้งาน 15 นาที
         let authMode = 'login'; // 'login' | 'register'
-        const CRYPTO_PASS_SESSION_KEY = 'credit_calc_e2e_key_v1';
+        let idleLockTimer = null;
+        let currentSessionPassword = null;
 
-        // Constants & Reference Data
         const DOC_LABELS = {
             1: 'ใบแอป',
             2: 'ใบขอโอนเงิน',
@@ -1519,15 +1564,83 @@
         let db = null;
         let auth = null;
         let currentUser = null;
-        let cryptoKey = null;
         let uiInitialized = false;
         let unsubscribeCases = null;
         let unsubscribeMeta = null;
         let saveDebounceTimers = {};
         let isApplyingRemoteUpdate = false;
 
+        // ==================== UTILITY HELPERS ====================
+        function getTodayIso() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatThaiDateShort(isoStr) {
+            if (!isoStr) return '';
+            const parts = String(isoStr).split('-');
+            if (parts.length !== 3) return isoStr;
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const y = parseInt(parts[0], 10) + 543;
+            const m = months[parseInt(parts[1], 10) - 1] || parts[1];
+            const d = parseInt(parts[2], 10);
+            return `${d} ${m} ${y}`;
+        }
+
+        function parseN(val) {
+            const n = parseFloat(val);
+            return isFinite(n) ? n : 0;
+        }
+
+        function hasVal(val) {
+            return val !== '' && val !== null && val !== undefined && !isNaN(parseFloat(val));
+        }
+
+        function fmt(num) {
+            const n = parseN(num);
+            return n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function fmtInt(num) {
+            const n = Math.round(parseN(num));
+            return n.toLocaleString('th-TH');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('div');
+            const cls = type === 'error'
+                ? 'bg-rose-900 text-rose-100 border-rose-700'
+                : 'bg-navy-900 text-white border-slate-700';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-lg transition-opacity duration-300 ${cls}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function copyAppUrlLink() {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            copyTextToClipboard(cleanUrl, 'คัดลอกลิงก์เว็บเรียบร้อย! ส่งเข้ามือถือแล้วล็อกอินด้วยบัญชีเดียวกันได้เลย');
+        }
+
         // ==================== WEB CRYPTO AES-GCM 256-BIT E2E ENCRYPTION ====================
-        async function deriveAesKey(passphrase, uidSalt) {
+        async function deriveAesKeyWithSalt(passphrase, saltBytes) {
             const enc = new TextEncoder();
             const keyMaterial = await window.crypto.subtle.importKey(
                 'raw',
@@ -1539,8 +1652,8 @@
             return window.crypto.subtle.deriveKey(
                 {
                     name: 'PBKDF2',
-                    salt: enc.encode('credit_calc_salt_' + uidSalt),
-                    iterations: 100000,
+                    salt: saltBytes,
+                    iterations: 250000,
                     hash: 'SHA-256'
                 },
                 keyMaterial,
@@ -1569,12 +1682,16 @@
         }
 
         async function encryptPayload(obj) {
-            if (!cryptoKey) throw new Error('Missing encryption key');
+            if (!currentSessionPassword) throw new Error('Missing encryption passphrase');
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
             const iv = window.crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveAesKeyWithSalt(currentSessionPassword, salt);
             const encoded = new TextEncoder().encode(JSON.stringify(obj));
-            const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, encoded);
+            const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
             return {
                 encrypted: true,
+                v: 2,
+                salt: bufToBase64(salt),
                 iv: bufToBase64(iv),
                 ciphertext: bufToBase64(cipher),
                 updatedAt: obj.updatedAt || Date.now()
@@ -1583,27 +1700,44 @@
 
         async function decryptPayload(docData) {
             if (!docData) return null;
-            if (!docData.encrypted) return docData; // Backward compatibility if unencrypted
-            if (!cryptoKey) return null;
+            if (!docData.encrypted) return docData;
+            if (!currentSessionPassword) return null;
+
             const iv = new Uint8Array(base64ToBuf(docData.iv));
             const cipher = base64ToBuf(docData.ciphertext);
-            const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, cipher);
+            let key;
+            if (docData.v === 2 && docData.salt) {
+                key = await deriveAesKeyWithSalt(currentSessionPassword, new Uint8Array(base64ToBuf(docData.salt)));
+            } else {
+                const legacySalt = new TextEncoder().encode('credit_calc_salt_' + (currentUser?.uid || ''));
+                key = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(currentSessionPassword), { name: 'PBKDF2' }, false, ['deriveKey'])
+                    .then(km => window.crypto.subtle.deriveKey({ name: 'PBKDF2', salt: legacySalt, iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']));
+            }
+            const plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
             return JSON.parse(new TextDecoder().decode(plainBuf));
         }
 
-        // Date Helpers
-        function getTodayIso() {
-            const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
-        // ==================== FIREBASE REAL AUTHENTICATION (LOGIN & REGISTER) ====================
-        function ensureFirebaseInitialized() {
-            if (!firebaseApp) {
-                firebaseApp = initializeApp(EMBEDDED_FIREBASE_CONFIG);
-                auth = getAuth(firebaseApp);
-                db = getFirestore(firebaseApp);
+        function maskSensitiveDigits(raw) {
+            const str = String(raw || '').trim();
+            if (!str) return '';
+            const digitsOnly = str.replace(/\D/g, '');
+            if (digitsOnly.length >= 6) {
+                const last4 = digitsOnly.slice(-4);
+                return `xxxx-xx-${last4}`;
+            }
+            return str;
+        }
+
+        function maskSensitiveFieldOnBlur(docKey, field, inputEl) {
+            const c = getActiveCase();
+            if (!c || !inputEl) return;
+            const masked = maskSensitiveDigits(inputEl.value);
+            if (masked !== inputEl.value) {
+                inputEl.value = masked;
+                c.note[docKey][field] = masked;
+                saveCaseToCloud(c, true);
+                updateReportTexts();
+                showToast('ปกปิดเลขสำคัญอัตโนมัติเหลือเฉพาะ 4 ตัวท้ายเพื่อความปลอดภัย');
             }
         }
 
@@ -1632,10 +1766,19 @@
                 tabReg.className = 'py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-500 hover:text-navy-900 transition-all cursor-pointer';
                 confirmWrap.classList.add('hidden');
                 confirmInput.required = false;
-                confirmInput.value = '';
                 passInput.autocomplete = 'current-password';
                 submitBtn.textContent = 'เข้าสู่ระบบ';
                 submitBtn.className = 'w-full py-2.5 px-4 bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold rounded-xl shadow-sm transition-colors cursor-pointer';
+            }
+        }
+
+        // ==================== FIREBASE REAL AUTHENTICATION (LOGIN & REGISTER) ====================
+        function ensureFirebaseInitialized() {
+            if (!firebaseApp) {
+                firebaseApp = initializeApp(EMBEDDED_FIREBASE_CONFIG);
+                auth = getAuth(firebaseApp);
+                setPersistence(auth, browserSessionPersistence).catch(() => {});
+                db = getFirestore(firebaseApp);
             }
         }
 
@@ -1650,8 +1793,8 @@
             errBox.classList.add('hidden');
 
             if (authMode === 'register') {
-                if (password.length < 6) {
-                    errBox.textContent = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+                if (password.length < 8) {
+                    errBox.textContent = 'เพื่อความปลอดภัยสูงสุด รหัสผ่านควรมีอย่างน้อย 8 ตัวอักษร (ผสมตัวพิมพ์ใหญ่ เล็ก และตัวเลข)';
                     errBox.classList.remove('hidden');
                     return;
                 }
@@ -1669,13 +1812,14 @@
 
             try {
                 ensureFirebaseInitialized();
+                await setPersistence(auth, browserSessionPersistence);
                 const cred = authMode === 'register'
                     ? await createUserWithEmailAndPassword(auth, email, password)
                     : await signInWithEmailAndPassword(auth, email, password);
 
                 currentUser = cred.user;
+                currentSessionPassword = password;
                 try { sessionStorage.setItem(CRYPTO_PASS_SESSION_KEY, password); } catch (_) {}
-                cryptoKey = await deriveAesKey(password, currentUser.uid);
                 unlockAppWithUser(currentUser);
                 if (authMode === 'register') {
                     showToast('สมัครสมาชิกสำเร็จ! สร้างพื้นที่เก็บข้อมูลส่วนตัวเรียบร้อย');
@@ -1712,21 +1856,54 @@
         async function logoutUser() {
             if (unsubscribeCases) { unsubscribeCases(); unsubscribeCases = null; }
             if (unsubscribeMeta) { unsubscribeMeta(); unsubscribeMeta = null; }
+            if (idleLockTimer) { clearTimeout(idleLockTimer); idleLockTimer = null; }
             try { sessionStorage.removeItem(CRYPTO_PASS_SESSION_KEY); } catch (_) {}
-            cryptoKey = null;
+            currentSessionPassword = null;
             cases = [];
             activeCaseId = null;
             if (auth) {
                 try { await signOut(auth); } catch (_) {}
             }
+            document.getElementById('privacy-lock-overlay').classList.add('hidden');
             document.getElementById('app-protected-wrapper').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
             document.getElementById('login-password').value = '';
             document.getElementById('register-password-confirm').value = '';
         }
 
+        function resetIdleLockTimer() {
+            if (idleLockTimer) clearTimeout(idleLockTimer);
+            if (!currentUser || !currentSessionPassword) return;
+            idleLockTimer = setTimeout(() => {
+                lockScreenNow('ไม่มีการใช้งานเกิน 15 นาที ระบบล็อกหน้าจออัตโนมัติเพื่อป้องกันข้อมูลลูกค้ารั่วไหล');
+            }, IDLE_LOCK_TIMEOUT_MS);
+        }
+
+        function lockScreenNow(reason = 'ล็อกหน้าจอชั่วคราว') {
+            if (!currentUser) return;
+            document.getElementById('privacy-lock-reason').textContent = reason;
+            document.getElementById('privacy-unlock-password').value = '';
+            document.getElementById('privacy-unlock-error').classList.add('hidden');
+            document.getElementById('privacy-lock-overlay').classList.remove('hidden');
+        }
+
+        function unlockPrivacyOverlay(e) {
+            e.preventDefault();
+            const entered = document.getElementById('privacy-unlock-password').value;
+            const errEl = document.getElementById('privacy-unlock-error');
+            if (entered === currentSessionPassword) {
+                document.getElementById('privacy-lock-overlay').classList.add('hidden');
+                errEl.classList.add('hidden');
+                resetIdleLockTimer();
+            } else {
+                errEl.textContent = 'รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+                errEl.classList.remove('hidden');
+            }
+        }
+
         function unlockAppWithUser(user) {
             document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('privacy-lock-overlay').classList.add('hidden');
             document.getElementById('app-protected-wrapper').classList.remove('hidden');
             document.getElementById('user-email-badge').textContent = user.email || '';
             const modalEmail = document.getElementById('modal-user-email');
@@ -1735,8 +1912,12 @@
             if (!uiInitialized) {
                 populateSelectOptions();
                 buildStatementTables();
+                ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
+                    window.addEventListener(evt, resetIdleLockTimer, { passive: true });
+                });
                 uiInitialized = true;
             }
+            resetIdleLockTimer();
 
             const initialCase = createDefaultCaseObject('p20_buy');
             cases = [initialCase];
@@ -1867,7 +2048,7 @@
         }
 
         function subscribeToPrivateUserListeners() {
-            if (!db || !currentUser || !cryptoKey) return;
+            if (!db || !currentUser || !currentSessionPassword) return;
             if (unsubscribeCases) unsubscribeCases();
             if (unsubscribeMeta) unsubscribeMeta();
 
@@ -1951,7 +2132,7 @@
         function saveCaseToCloud(caseObj, immediate = false) {
             if (!caseObj || isApplyingRemoteUpdate) return;
             caseObj.updatedAt = Date.now();
-            if (!db || !currentUser || !cryptoKey) return;
+            if (!db || !currentUser || !currentSessionPassword) return;
 
             const uid = currentUser.uid;
             const docRef = doc(db, 'users', uid, 'cases', caseObj.id);
@@ -1976,7 +2157,7 @@
         }
 
         async function saveProductsMetaToCloud() {
-            if (!db || !currentUser || !cryptoKey) return;
+            if (!db || !currentUser || !currentSessionPassword) return;
             const uid = currentUser.uid;
             const metaDocRef = doc(db, 'users', uid, 'meta', 'config');
             try {
@@ -1996,24 +2177,23 @@
             document.getElementById('modal-cloud-sync').classList.add('hidden');
         }
 
-        function copyAppUrlLink() {
-            const cleanUrl = window.location.origin + window.location.pathname;
-            copyTextToClipboard(cleanUrl, 'คัดลอกลิงก์เว็บเรียบร้อยแล้ว! เปิดบนโทรศัพท์แล้วล็อกอินด้วยอีเมลและรหัสผ่านเดียวกันได้เลย');
-        }
-
-        function exportBackupJson() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                owner: currentUser?.email || '',
-                products,
-                cases
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `secure_credit_backup_${getTodayIso()}.json`;
-            a.click();
-            showToast('ดาวน์โหลดไฟล์สำรองเรียบร้อยแล้ว');
+        async function exportBackupJson() {
+            try {
+                const encryptedPayload = await encryptPayload({
+                    exportedAt: new Date().toISOString(),
+                    owner: currentUser?.email || '',
+                    products,
+                    cases
+                });
+                const blob = new Blob([JSON.stringify(encryptedPayload, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `encrypted_backup_${getTodayIso()}.json`;
+                a.click();
+                showToast('ดาวน์โหลดไฟล์สำรองแบบเข้ารหัส AES-256 เรียบร้อยแล้ว');
+            } catch (err) {
+                showToast('ไม่สามารถสร้างไฟล์สำรองได้', 'error');
+            }
         }
 
         function importBackupJson(event) {
@@ -2022,8 +2202,9 @@
             const reader = new FileReader();
             reader.onload = async (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!Array.isArray(parsed.cases)) throw new Error('Invalid format');
+                    const rawJson = JSON.parse(e.target.result);
+                    const parsed = rawJson.encrypted ? await decryptPayload(rawJson) : rawJson;
+                    if (!parsed || !Array.isArray(parsed.cases)) throw new Error('Invalid format or wrong password');
                     if (Array.isArray(parsed.products) && parsed.products.length > 0) {
                         products = parsed.products;
                         await saveProductsMetaToCloud();
@@ -2035,7 +2216,7 @@
                     showToast(`นำเข้าข้อมูลและเข้ารหัสสำเร็จ ${parsed.cases.length} เคส`);
                     closeCloudSyncModal();
                 } catch (err) {
-                    showToast('ไฟล์สำรองไม่ถูกต้อง', 'error');
+                    showToast('ไฟล์สำรองไม่ถูกต้อง หรือรหัสผ่านไม่ตรงกับไฟล์สำรองนี้', 'error');
                 }
             };
             reader.readAsText(file);
@@ -2744,7 +2925,6 @@
             const pos = parseN(sl.pos);
             const dil = parseN(sl.dil);
             const ot = parseN(sl.ot);
-            const inc = parseN(sl.inc);
             const ded = parseN(sl.ded);
             const sso = parseN(sl.sso);
             const tax = parseN(sl.tax);
@@ -3253,6 +3433,18 @@
             try {
                 document.execCommand('copy');
                 showToast(successMsg);
+                setTimeout(() => {
+                    try {
+                        const clearTa = document.createElement('textarea');
+                        clearTa.value = ' ';
+                        clearTa.style.position = 'fixed';
+                        clearTa.style.opacity = '0';
+                        document.body.appendChild(clearTa);
+                        clearTa.select();
+                        document.execCommand('copy');
+                        clearTa.remove();
+                    } catch (_) {}
+                }, 60000);
             } catch (_) {
                 showToast('ไม่สามารถคัดลอกอัตโนมัติได้', 'error');
             }
@@ -3293,10 +3485,10 @@
                 guarantorPosition: 'พนักงานบัญชี', guarantorAppIncome: '12000'
             };
             c.note.doc2 = {
-                has: true, payee: 'สมชาย ใจดี', bank: 'กสิกรไทย', accountNo: '012-3-45678-9', amount: '45000',
+                has: true, payee: 'สมชาย ใจดี', bank: 'กสิกรไทย', accountNo: 'xxxx-xx-6789', amount: '45000',
                 brand: 'Honda', model: 'PCX 160', trim: 'ABS', year: '2566'
             };
-            c.note.doc3 = { has: true, idNumber: 'xxxx-45-6', expiry: '12 ธ.ค. 2574', note: 'ชัดเจน' };
+            c.note.doc3 = { has: true, idNumber: 'xxxx-xx-3456', expiry: '12 ธ.ค. 2574', note: 'ชัดเจน' };
             c.note.doc4 = { has: true, result: 'ปกติ / ผ่านเกณฑ์', note: '' };
             c.note.doc5 = { has: true, brand: 'Honda', model: 'PCX 160', trim: 'ABS', year: '2566', price: '55000' };
             c.note.doc6 = { has: true, plate: '4กข 8899 กทม', chassis: 'MLHJK0580P5123456', taxExpiry: '15 พ.ย. 2569', owner: 'สมชาย ใจดี' };
@@ -3369,6 +3561,9 @@
             handleAuthSubmit,
             togglePasswordVisibility,
             logoutUser,
+            lockScreenNow,
+            unlockPrivacyOverlay,
+            maskSensitiveFieldOnBlur,
             toggleMobileSidebar,
             openCloudSyncModal,
             closeCloudSyncModal,
@@ -3413,7 +3608,6 @@
             clearSlipInputs
         });
 
-        // Auto-restore session if user is already signed into Firebase in current tab
         window.addEventListener('DOMContentLoaded', () => {
             ensureFirebaseInitialized();
             onAuthStateChanged(auth, async (user) => {
@@ -3422,7 +3616,7 @@
                     try { savedPass = sessionStorage.getItem(CRYPTO_PASS_SESSION_KEY); } catch (_) {}
                     if (savedPass) {
                         currentUser = user;
-                        cryptoKey = await deriveAesKey(savedPass, user.uid);
+                        currentSessionPassword = savedPass;
                         unlockAppWithUser(user);
                     }
                 }
