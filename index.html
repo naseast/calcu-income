@@ -371,9 +371,9 @@
                                         class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
                                 </div>
                                 <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label class="text-xs font-semibold text-slate-600">รายได้หลักที่กรอกในใบแอป (K3)</label>
-                                        <span id="doc1-k3-inline-status"></span>
+                                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                                        <label class="text-xs font-semibold text-slate-600 truncate">รายได้ใบแอป (K3)</label>
+                                        <span id="doc1-k3-inline-status" class="shrink-0"></span>
                                     </div>
                                     <input type="number" id="doc1-appIncome" step="any" oninput="syncK3FromDoc1(this.value)" placeholder="0"
                                         class="w-full px-3 py-2 text-sm font-bold text-right bg-brand-50/60 border border-brand-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -2828,10 +2828,10 @@
 
             // K3 Status Pill
             const k3StatusHtml = !m.k3Filled
-                ? `<span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-200/80 text-slate-600">รอเทียบ K3</span>`
+                ? `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 text-[11px] font-semibold rounded-lg bg-slate-200/80 text-slate-600">รอเทียบ K3</span>`
                 : (m.k3Matches.length > 0
-                    ? `<span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">✓ ตรง (${m.k3Matches.map(x => x.key).join('/')})</span>`
-                    : `<span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-rose-100 text-rose-800 border border-rose-300">✕ ไม่ตรง</span>`);
+                    ? `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 text-[11px] font-bold rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">✓ ตรง (${m.k3Matches.map(x => x.key).join('/')})</span>`
+                    : `<span class="inline-flex items-center whitespace-nowrap px-2 py-0.5 text-[11px] font-bold rounded-lg bg-rose-100 text-rose-800 border border-rose-300">✕ ไม่ตรง</span>`);
             document.getElementById('k3-status-box').innerHTML = k3StatusHtml;
             document.getElementById('doc1-k3-inline-status').innerHTML = k3StatusHtml;
             document.getElementById('slip-summary-k3-status').innerHTML = k3StatusHtml;
