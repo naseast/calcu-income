@@ -1315,9 +1315,21 @@
                 const mins = Math.floor(remain / 60000);
                 const secs = Math.floor((remain % 60000) / 1000);
                 const badge = document.getElementById('inactivity-timer-badge');
-                if (badge) badge.textContent = `ล็อกอัตโนมัติใน ${mins}:${String(secs).padStart(2, '0')}`;
+                if (badge) {
+                    badge.textContent = `ล็อกอัตโนมัติใน ${mins}:${String(secs).padStart(2, '0')}`;
+                    if (remain <= 60000) {
+                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/30 text-rose-100 border border-rose-400 font-bold animate-pulse';
+                    } else {
+                        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30 font-semibold';
+                    }
+                }
                 if (remain <= 0) {
-                    handleLogout();
+                    const active = getActiveCase();
+                    if (currentUser && !currentUser.offline && active) {
+                        saveCaseToCloud(active, false).finally(() => handleLogout());
+                    } else {
+                        handleLogout();
+                    }
                 }
             }, 1000);
         }
@@ -1412,6 +1424,7 @@
             activeCaseId = nc.id;
             loadCaseIntoUI(nc);
             renderCaseList();
+            if (currentUser && !currentUser.offline) scheduleCloudSave(nc);
             showToast('สร้างเคสใหม่แล้ว');
         }
 
@@ -2038,7 +2051,7 @@
         window.onload = function () {
             initStaticDropdowns();
             createNewCase();
-            ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => {
+            ['click', 'keydown', 'input', 'change', 'mousemove', 'touchstart', 'scroll'].forEach(ev => {
                 document.addEventListener(ev, resetInactivityTimer, { passive: true });
             });
             window.addEventListener('beforeunload', () => {
