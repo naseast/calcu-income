@@ -756,18 +756,47 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">แบรนด์รถ</label>
-                                <select id="doc-rb-brand" onchange="handleBrandChange('rb')" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-violet-200 bg-white"></select>
+                                <select id="doc-tr-brand" onchange="handleBrandChange('tr')" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">รุ่นรถ</label>
-                                <select id="doc-rb-model" onchange="handleDocChange()" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-violet-200 bg-white"></select>
+                                <select id="doc-tr-model" onchange="handleDocChange()" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
                             </div>
                             <div>
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">ปีรถ (ค.ศ.)</label>
+                                <select id="doc-tr-year" onchange="handleDocChange()" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">ราคาประเมินในใบขอโอน (บาท)</label>
+                                <input type="number" id="doc-tr-price" oninput="handleDocChange()" placeholder="0" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Rate Book -->
+                    <div id="doc-section-rateBook" class="p-3.5 rounded-2xl bg-violet-50/50 border border-violet-200/80 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-violet-950 flex items-center gap-1.5">
+                                <span class="w-5 h-5 rounded-lg bg-violet-700 text-white inline-flex items-center justify-center text-[10px]">5</span>
+                                Rate Book (ราคาประเมิน & สเปกรถมอเตอร์ไซค์)
+                            </span>
+                            <span id="rb-diff-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">รอเทียบราคา</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-violet-900 mb-1">แบรนด์รถ</label>
+                                <select id="doc-rb-brand" onchange="handleBrandChange('rb')" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-violet-200 bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-violet-900 mb-1">รุ่นรถ</label>
+                                <select id="doc-rb-model" onchange="handleDocChange()" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-violet-200 bg-white"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-violet-900 mb-1">ปีรถ (ค.ศ.)</label>
                                 <select id="doc-rb-year" onchange="handleDocChange()" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-violet-200 bg-white"></select>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-600 mb-1">ราคาประเมิน Rate Book (บาท)</label>
+                                <label class="block text-[11px] font-bold text-violet-900 mb-1">ราคาประเมิน Rate Book (บาท)</label>
                                 <input type="number" id="doc-rb-price" oninput="handleDocChange()" placeholder="0" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-xl border border-violet-200 bg-white">
                             </div>
                         </div>
@@ -2031,6 +2060,65 @@
         }
 
         // ==================== NOTE GENERATION & DAILY SUMMARY ====================
+        function getCaseDocChecklistSummary(c) {
+            const d = c.docs;
+            const enabled = d.enabled || [];
+            const bSrc = getBorrowerComparisonSource(c);
+            const missing = [];
+            const ok = [];
+
+            if (enabled.includes('appForm')) {
+                const stated = parseFloat(d.appStatedIncome) || 0;
+                if (stated > 0 && bSrc.value > 0) {
+                    if (Math.abs(bSrc.value - stated) < 1) {
+                        ok.push(`ใบแอป (รายได้ตรงกับ${bSrc.label})`);
+                    } else {
+                        missing.push(`รายได้ใบแอปไม่ตรงกับ${bSrc.label}`);
+                    }
+                } else {
+                    missing.push('ใบแอป (รอกรอกเทียบรายได้)');
+                }
+            }
+            if (enabled.includes('transferForm')) {
+                const trP = parseFloat(d.trPrice) || 0;
+                if (trP > 0 && (d.trBrand || d.trModel)) {
+                    ok.push('2. ใบขอโอนเงิน');
+                } else {
+                    missing.push('2. ใบขอโอนเงิน (ข้อมูลรถ/ราคาประเมินไม่ครบ)');
+                }
+            }
+            if (enabled.includes('rateBook')) {
+                const rbP = parseFloat(d.rbPrice) || 0;
+                const trP = parseFloat(d.trPrice) || 0;
+                if (rbP > 0 && (d.rbBrand || d.rbModel)) {
+                    if (trP > 0 && Math.abs(trP - rbP) >= 1) {
+                        missing.push('5. Rate Book (ราคาประเมินไม่ตรงกับใบขอโอนเงิน)');
+                    } else {
+                        ok.push('5. Rate Book');
+                    }
+                } else {
+                    missing.push('5. Rate Book (ยังไม่ระบุข้อมูล/ราคาประเมิน)');
+                }
+            }
+
+            const simpleMap = [
+                ['idCard', 'idCard', '3. บัตรประชาชน'],
+                ['fraudChecklist', 'fraud', '4. Check List Fraud'],
+                ['carBook', 'carBook', '6. เล่มรถ'],
+                ['taxInvoice', 'taxInvoice', '7. ใบกำกับภาษี'],
+                ['carPhotos', 'carPhotos', '8. รูปถ่ายรถ+คัทซี'],
+                ['signingPhoto', 'signingPhoto', '9. ภาพถ่ายขณะเซ็น']
+            ];
+            simpleMap.forEach(([key, field, label]) => {
+                if (!enabled.includes(key)) return;
+                const val = d[field] || 'รอตรวจ';
+                if (val === 'มี') ok.push(label);
+                else missing.push(`${label} (${val})`);
+            });
+
+            return { missing, ok };
+        }
+
         function buildCaseNote(c) {
             const d = c.docs;
             const bSrc = getBorrowerComparisonSource(c);
@@ -2047,6 +2135,7 @@
             const custGrade = `${c.customerType || 'ลูกค้าใหม่'}${c.customerGrade ? ' (เกรด ' + c.customerGrade + ')' : ''}${ncbGrade ? ' | NCB: ' + ncbGrade : ''}`;
             const workStatus = d.appWorkStatus === 'อาชีพ อื่นๆ (ระบุ)' ? (d.appWorkStatusCustom || 'อื่นๆ') : (d.appWorkStatus || '-');
             const rbSpecs = [d.rbWheel, d.rbStarter, d.rbTrim].filter(Boolean).join(' / ');
+            const docSum = getCaseDocChecklistSummary(c);
 
             const lines = [
                 `[NTL สรุปผลวิเคราะห์สินเชื่อ & เช็กลิสต์เอกสาร — วันที่ ${c.date}]`,
@@ -2063,6 +2152,9 @@
             lines.push(`1. ใบแอป [หน้า]: ผู้กู้ ${d.appBorrower || '-'} | อายุ ${d.appBorrowerAge || '-'} ปี | ที่พัก ${d.appResidenceAge || '-'} | ผู้ค้ำ ${d.appGuarantor || 'ไม่มี'}${d.appCompanyName ? ` | บริษัท ${d.appCompanyName}` : ''}`);
             lines.push(`   [หลัง]: ตำแหน่ง ${d.appPosition || '-'} | อายุงาน ${d.appJobTenure || '-'} | สถานภาพ ${workStatus} | รายได้ใบแอป ${d.appStatedIncome ? fmtNum(d.appStatedIncome) + ' บ.' : '-'} (${d.appIncomeMatch})`);
             if (d.trBrand || d.rbBrand) lines.push(`2/5. รถ: ${d.rbBrand || d.trBrand} ${d.rbModel || d.trModel} ปี ${d.rbYear || d.trYear}${rbSpecs ? ' [' + rbSpecs + ']' : ''} | ใบขอโอน ${d.trPrice ? fmtNum(d.trPrice) + ' บ.' : '-'} / Rate Book ${d.rbPrice ? fmtNum(d.rbPrice) + ' บ.' : '-'}`);
+            lines.push(`• สถานะเอกสาร: ${docSum.missing.length === 0 ? '✓ ครบถ้วนทุกรายการ' : `✕ ขาด / รอตรวจ / ไม่ตรง (${docSum.missing.length} รายการ)`}`);
+            if (docSum.missing.length > 0) lines.push(`  - ขาด/ไม่ตรง: ${docSum.missing.join(', ')}`);
+            if (docSum.ok.length > 0) lines.push(`  - เอกสารที่ครบแล้ว: ${docSum.ok.join(', ')}`);
             if (c.caseRemarks) lines.push(`• หมายเหตุ: ${c.caseRemarks}`);
             return lines.join('\n');
         }
