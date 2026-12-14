@@ -12,7 +12,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const fbApp = initializeApp({
             apiKey: "AIzaSyCIbLI2szUj8uUMFf48rB1ETKcoVypxT-g",
@@ -21,7 +21,7 @@
         });
         window.FirebaseRT = {
             auth: getAuth(fbApp),
-            db: getFirestore(fbApp),
+            db: initializeFirestore(fbApp, { experimentalAutoDetectLongPolling: true }),
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
             signOut,
@@ -127,6 +127,9 @@
                             </span>
                             <span id="autolock-badge" class="inline-flex items-center gap-1 text-[10px] bg-amber-500/25 border border-amber-300/40 text-amber-100 px-2 py-0.5 rounded-full font-mono">
                                 ล็อกอัตโนมัติใน 5:00
+                            </span>
+                            <span id="header-sync-badge" class="hidden items-center gap-1 text-[10px] bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-full font-semibold">
+                                กำลังเชื่อม Cloud...
                             </span>
                             <span id="header-user-email" class="text-[11px] text-blue-100/90 hidden sm:inline">| โหมดออฟไลน์</span>
                         </div>
@@ -857,8 +860,13 @@
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const encoded = new TextEncoder().encode(JSON.stringify(obj));
             const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, encoded);
+            const bytes = new Uint8Array(cipher);
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 8192) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+            }
             return {
-                ciphertext: btoa(String.fromCharCode(...new Uint8Array(cipher))),
+                ciphertext: btoa(bin),
                 iv: btoa(String.fromCharCode(...iv)),
                 salt: btoa('v2-pbkdf2')
             };
@@ -877,69 +885,26 @@
         // ==================== AUTH & REAL-TIME CLOUD FIRESTORE ====================
         function setCloudPill(text, tone = 'emerald') {
             const pill = document.getElementById('cloud-status-pill');
-            if (!pill) return;
-            pill.textContent = text;
-            const styles = {
-                emerald: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200',
-                amber: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200',
-                rose: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
-            };
-            pill.className = styles[tone] || styles.emerald;
-        }
-
-        function switchAuthTab(mode) {
-            authMode = mode;
-            const loginTab = document.getElementById('tab-login');
-            const regTab = document.getElementById('tab-register');
-            const btn = document.getElementById('auth-submit-btn');
-            if (mode === 'login') {
-                loginTab.className = 'py-2.5 rounded-xl bg-white text-ntl-blue shadow-sm transition';
-                regTab.className = 'py-2.5 rounded-xl text-slate-500 hover:text-slate-700 transition';
-                btn.innerHTML = '<span>เข้าสู่ระบบ</span>';
-            } else {
-                regTab.className = 'py-2.5 rounded-xl bg-white text-ntl-blue shadow-sm transition';
-                loginTab.className = 'py-2.5 rounded-xl text-slate-500 hover:text-slate-700 transition';
-                btn.innerHTML = '<span>สมัครสมาชิกใหม่</span>';
+            if (pill) {
+                pill.textContent = text;
+                const styles = {
+                    emerald: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200',
+                    amber: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200',
+                    rose: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
+                };
+                pill.className = styles[tone] || styles.emerald;
             }
-            document.getElementById('auth-error').classList.add('hidden');
-        }
-
-        async function handleAuthSubmit(e) {
-            e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const errEl = document.getElementById('auth-error');
-            const btn = document.getElementById('auth-submit-btn');
-            errEl.classList.add('hidden');
-            if (!window.FirebaseRT) {
-                errEl.textContent = 'กำลังโหลดระบบเชื่อมต่อ Cloud กรุณารอสักครู่แล้วกดอีกครั้ง';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            btn.disabled = true;
-            try {
-                const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.FirebaseRT;
-                const cred = authMode === 'login'
-                    ? await signInWithEmailAndPassword(auth, email, password)
-                    : await createUserWithEmailAndPassword(auth, email, password);
-                authUser = { uid: cred.user.uid, email: cred.user.email };
-                isOfflineMode = false;
-                cryptoKey = await deriveCryptoKey(password, authUser.uid);
-                enterMainApp();
-                startRealtimeCloudSync();
-            } catch (err) {
-                let msg = err.message || 'ไม่สามารถเข้าสู่ระบบได้';
-                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-                    msg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
-                } else if (err.code === 'auth/email-already-in-use') {
-                    msg = 'อีเมลนี้ถูกใช้งานแล้ว กรุณาสลับไปแท็บเข้าสู่ระบบ';
-                } else if (err.code === 'auth/weak-password') {
-                    msg = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
-                }
-                errEl.textContent = msg;
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
+            const hdr = document.getElementById('header-sync-badge');
+            if (hdr && authUser && !isOfflineMode) {
+                hdr.textContent = text;
+                hdr.classList.remove('hidden');
+                hdr.classList.add('inline-flex');
+                const hdrStyles = {
+                    emerald: 'inline-flex items-center gap-1 text-[10px] bg-emerald-500/30 border border-emerald-300/60 text-emerald-50 px-2 py-0.5 rounded-full font-semibold',
+                    amber: 'inline-flex items-center gap-1 text-[10px] bg-amber-500/30 border border-amber-300/60 text-amber-50 px-2 py-0.5 rounded-full font-semibold',
+                    rose: 'inline-flex items-center gap-1 text-[10px] bg-rose-500/80 border border-rose-200 text-white px-2 py-0.5 rounded-full font-semibold'
+                };
+                hdr.className = hdrStyles[tone] || hdrStyles.emerald;
             }
         }
 
@@ -1025,6 +990,7 @@
 
         async function applyRemoteSnapshot(docsList, showNotif = false) {
             const remoteCases = [];
+            let failedCount = 0;
             for (const docSnap of docsList) {
                 const data = docSnap.data();
                 if (!data || !data.encrypted || !data.ciphertext) continue;
@@ -1035,7 +1001,7 @@
                     decrypted._isPlaceholder = false;
                     remoteCases.push(decrypted);
                 } catch (e) {
-                    // ข้ามเคสเก่าที่เข้ารหัสด้วยรหัสผ่าน/เวอร์ชันเดิม เพื่อไม่ให้บล็อกเคสใหม่
+                    failedCount++;
                 }
             }
 
@@ -1056,7 +1022,6 @@
                     }
                 }
 
-                // คงเคสใหม่ที่เพิ่งสร้างในเครื่องและยังซิงก์ไม่เสร็จไว้ (ไม่เก็บเคสเปล่าปลอม)
                 for (const lc of cases) {
                     if (!remoteMap.has(lc.id) && !lc._isPlaceholder && (Date.now() - (lc.updatedAt || 0) < 10000)) {
                         merged.push(lc);
@@ -1081,8 +1046,12 @@
             }
 
             const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            setCloudPill(`เชื่อมต่อ Real-time (${nowStr})`, 'emerald');
-            if (showNotif) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อย');
+            if (remoteCases.length === 0 && failedCount > 0) {
+                setCloudPill(`พบ ${failedCount} เคสเก่า (กรุณาบันทึกเคสใหม่บนคอม)`, 'amber');
+            } else {
+                setCloudPill(`Real-time: ${remoteCases.length} เคส (${nowStr})`, 'emerald');
+            }
+            if (showNotif) showToast(`ซิงก์แล้ว: พบ ${remoteCases.length} เคส${failedCount > 0 ? ` (ข้ามเคสเก่า ${failedCount})` : ''}`);
         }
 
         function startRealtimeCloudSync() {
@@ -1099,28 +1068,119 @@
                     applyRemoteSnapshot(snapshot.docs, false);
                 },
                 (err) => {
-                    setCloudPill('เชื่อมต่อ Real-time ไม่สำเร็จ', 'rose');
+                    setCloudPill('เชื่อม Real-time ไม่ได้: ' + (err.code || 'Error'), 'rose');
                     showToast('ไม่สามารถเชื่อมต่อ Firestore: ' + (err.message || 'Permission denied'));
                 }
             );
         }
 
-        async function manualCloudSync() {
-            if (!authUser || isOfflineMode || !cryptoKey || !window.FirebaseRT) return;
-            try {
-                setCloudPill('กำลังดึงข้อมูลล่าสุด...', 'amber');
-                const { db, collection, getDocs } = window.FirebaseRT;
-                const snap = await getDocs(collection(db, 'users', authUser.uid, 'cases'));
-                await applyRemoteSnapshot(snap.docs, true);
-            } catch (e) {
-                setCloudPill('ซิงก์ไม่สำเร็จ', 'rose');
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && authUser && !isOfflineMode) {
+                manualCloudSync();
+            }
+        });
+        window.addEventListener('online', () => {
+            if (authUser && !isOfflineMode) manualCloudSync();
+        });
+
+        // ==================== AUTH UI & MANUAL SYNC ====================
+        function switchAuthTab(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+            const errEl = document.getElementById('auth-error');
+            const submitSpan = document.querySelector('#auth-submit-btn span');
+            if (loginTab && regTab) {
+                const activeCls = 'py-2.5 rounded-xl bg-white text-ntl-blue shadow-sm transition';
+                const inactiveCls = 'py-2.5 rounded-xl text-slate-500 hover:text-slate-700 transition';
+                loginTab.className = authMode === 'login' ? activeCls : inactiveCls;
+                regTab.className = authMode === 'register' ? activeCls : inactiveCls;
+            }
+            if (submitSpan) {
+                submitSpan.textContent = authMode === 'register' ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+            }
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
             }
         }
 
-        // ==================== CASE MANAGEMENT ====================
+        async function handleAuthSubmit(event) {
+            event.preventDefault();
+            const email = getVal('auth-email').trim();
+            const password = getVal('auth-password');
+            const errEl = document.getElementById('auth-error');
+            const btn = document.getElementById('auth-submit-btn');
+            const submitSpan = btn ? btn.querySelector('span') : null;
+
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            if (btn) btn.disabled = true;
+            if (submitSpan) submitSpan.textContent = authMode === 'register' ? 'กำลังสมัครสมาชิก...' : 'กำลังเข้าสู่ระบบ...';
+
+            try {
+                // รอให้ Firebase module โหลดเสร็จ (สูงสุด ~3 วินาที)
+                for (let i = 0; i < 20 && !window.FirebaseRT; i++) {
+                    await new Promise(r => setTimeout(r, 150));
+                }
+                if (!window.FirebaseRT) {
+                    throw new Error('ไม่สามารถโหลดระบบเชื่อมต่อ Firebase ได้ กรุณารีเฟรชหน้าเว็บหรือใช้โหมดออฟไลน์');
+                }
+                const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.FirebaseRT;
+                const cred = authMode === 'register'
+                    ? await createUserWithEmailAndPassword(auth, email, password)
+                    : await signInWithEmailAndPassword(auth, email, password);
+
+                isOfflineMode = false;
+                authUser = cred.user;
+                cryptoKey = await deriveCryptoKey(password, authUser.uid);
+                cases = [];
+                currentCaseId = null;
+
+                enterMainApp();
+                startRealtimeCloudSync();
+                showToast(authMode === 'register' ? 'สมัครสมาชิกและเชื่อมต่อ Cloud สำเร็จ' : 'เข้าสู่ระบบและเชื่อมต่อ Real-time สำเร็จ');
+            } catch (err) {
+                const msgMap = {
+                    'auth/invalid-email': 'รูปแบบอีเมลไม่ถูกต้อง',
+                    'auth/user-not-found': 'ไม่พบบัญชีผู้ใช้นี้ กรุณาสมัครสมาชิกใหม่',
+                    'auth/wrong-password': 'รหัสผ่านไม่ถูกต้อง',
+                    'auth/invalid-credential': 'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+                    'auth/email-already-in-use': 'อีเมลนี้ถูกสมัครใช้งานแล้ว กรุณาสลับไปหน้าเข้าสู่ระบบ',
+                    'auth/weak-password': 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
+                    'auth/too-many-requests': 'ลองเข้าสู่ระบบผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่',
+                    'auth/network-request-failed': 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้'
+                };
+                if (errEl) {
+                    errEl.textContent = msgMap[err?.code] || err?.message || 'เข้าสู่ระบบไม่สำเร็จ';
+                    errEl.classList.remove('hidden');
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+                if (submitSpan) submitSpan.textContent = authMode === 'register' ? 'สมัครสมาชิกใหม่' : 'เข้าสู่ระบบ';
+            }
+        }
+
+        async function manualCloudSync() {
+            if (!authUser || isOfflineMode || !cryptoKey || !window.FirebaseRT) return;
+            try {
+                setCloudPill('กำลังซิงก์ Cloud...', 'amber');
+                const { db, collection, getDocs } = window.FirebaseRT;
+                const snap = await getDocs(collection(db, 'users', authUser.uid, 'cases'));
+                await applyRemoteSnapshot(snap.docs, true);
+                if (!unsubscribeSnapshot) startRealtimeCloudSync();
+            } catch (err) {
+                setCloudPill('ซิงก์ไม่สำเร็จ: ' + (err?.code || 'Error'), 'rose');
+                showToast('ซิงก์ข้อมูลไม่สำเร็จ: ' + (err?.message || 'Permission denied'));
+            }
+        }
+
+        // ==================== CASE CRUD & RENDERING ====================
         function makeEmptyCase() {
             return {
-                id: 'case_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                id: 'case_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
                 date: todayISO(),
                 customerName: '',
                 contractNo: '',
@@ -1129,75 +1189,146 @@
                 grade: 'B00',
                 ncbCode: '',
                 ncbLevel: '',
+                updatedAt: Date.now(),
+                note: '',
+                _lastCustName: '',
                 income: {
-                    psTotal: 0, psBase: 0, psBonus: 0, psNet: 0, psOther50: 0, psOther100: 0,
-                    stMonths: [0, 0, 0, 0, 0, 0], stHasSpike: false, stSpike: 0, stNormal: 0, stPct: 100, stOther50: 0, stOther100: 0,
-                    estMain: 0, estOther50: 0, estOther100: 0,
-                    gEnable: false, gPct: 0.5, gMain: 0, gOther50: 0, gOther100: 0,
-                    riEnable: true, riExpense: 0, riDebt: 0
+                    psTotal: 0,
+                    psBase: 0,
+                    psBonus: 0,
+                    psNet: 0,
+                    psOther50: 0,
+                    psOther100: 0,
+                    stMonths: [0, 0, 0, 0, 0, 0],
+                    stHasSpike: false,
+                    stPct: 100,
+                    stOther50: 0,
+                    stOther100: 0,
+                    estMain: 0,
+                    estOther50: 0,
+                    estOther100: 0,
+                    gEnable: false,
+                    gPct: 0.5,
+                    gMain: 0,
+                    gOther50: 0,
+                    gOther100: 0,
+                    riEnable: true,
+                    riExpense: 0,
+                    riDebt: 0
                 },
                 docs: {
-                    appBorrower: '', appGuarantor: '', appAge: '', appHomeAge: '', appCompany: '',
-                    appPosition: '', appWorkAge: '', appEmpStatus: '', appEmpStatusCustom: '', appIncome: 0,
-                    trBrand: '', trBrandCustom: '', trModel: '', trModelCustom: '', trYear: '', trPrice: 0,
-                    rbBrand: '', rbBrandCustom: '', rbModel: '', rbModelCustom: '', rbYear: '', rbPrice: 0,
-                    rbWheel: '', rbStart: '', rbTrim: '',
-                    idCard: 'รอตรวจ', fraud: 'รอตรวจ', carBook: 'รอตรวจ', taxInvoice: 'รอตรวจ', carPhotos: 'รอตรวจ', signingPhoto: 'รอตรวจ'
-                },
-                note: '',
-                updatedAt: Date.now()
+                    appBorrower: '',
+                    appGuarantor: '',
+                    appAge: '',
+                    appHomeAge: '',
+                    appCompany: '',
+                    appPosition: '',
+                    appWorkAge: '',
+                    appEmpStatus: '',
+                    appEmpStatusCustom: '',
+                    appIncome: 0,
+                    trBrand: '',
+                    trBrandCustom: '',
+                    trModel: '',
+                    trModelCustom: '',
+                    trYear: '',
+                    trPrice: 0,
+                    rbBrand: '',
+                    rbBrandCustom: '',
+                    rbModel: '',
+                    rbModelCustom: '',
+                    rbYear: '',
+                    rbPrice: 0,
+                    rbWheel: '',
+                    rbStart: '',
+                    rbTrim: '',
+                    idCard: 'รอตรวจ',
+                    fraud: 'รอตรวจ',
+                    carBook: 'รอตรวจ',
+                    taxInvoice: 'รอตรวจ',
+                    carPhotos: 'รอตรวจ',
+                    signingPhoto: 'รอตรวจ'
+                }
             };
         }
 
         function getCurrentCase() {
-            return cases.find(c => c.id === currentCaseId) || cases[0] || null;
+            return cases.find(c => c.id === currentCaseId) || null;
         }
 
-        function createNewCase(skipSave = false) {
-            const c = makeEmptyCase();
-            cases.unshift(c);
-            currentCaseId = c.id;
+        function createNewCase() {
+            const nc = makeEmptyCase();
+            nc._isPlaceholder = false;
+            cases.unshift(nc);
+            currentCaseId = nc.id;
             renderCaseList();
-            loadCaseIntoUI(c);
-            if (!skipSave) scheduleCloudSave(c);
+            loadCaseIntoUI(nc);
+            scheduleCloudSave(nc);
+            showToast('สร้างเคสใหม่เรียบร้อยแล้ว');
         }
 
         function selectCase(id) {
+            if (!cases.some(c => c.id === id)) return;
             currentCaseId = id;
             renderCaseList();
             loadCaseIntoUI(getCurrentCase());
         }
 
         function deleteCurrentCase() {
-            const c = getCurrentCase();
-            if (!c) return;
-            deleteCaseFromCloud(c.id);
-            cases = cases.filter(x => x.id !== c.id);
-            if (cases.length === 0) createNewCase(true);
-            else currentCaseId = cases[0].id;
+            const cur = getCurrentCase();
+            if (!cur) return;
+            const deletedId = cur.id;
+            const wasPlaceholder = !!cur._isPlaceholder;
+            cases = cases.filter(c => c.id !== deletedId);
+            if (!wasPlaceholder && authUser && !isOfflineMode) {
+                deleteCaseFromCloud(deletedId);
+            }
+            if (cases.length === 0) {
+                const fresh = makeEmptyCase();
+                fresh._isPlaceholder = true;
+                cases.push(fresh);
+                currentCaseId = fresh.id;
+            } else {
+                currentCaseId = cases[0].id;
+            }
             renderCaseList();
             loadCaseIntoUI(getCurrentCase());
             showToast('ลบเคสเรียบร้อยแล้ว');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            })[ch]);
+        }
+
         function renderCaseList() {
             const container = document.getElementById('case-list-container');
-            const filterDate = document.getElementById('filter-date').value;
-            const search = document.getElementById('filter-search').value.trim().toLowerCase();
+            if (!container) return;
+            const dateFilter = getVal('filter-date') || 'all';
+            const search = (getVal('filter-search') || '').trim().toLowerCase();
+            const today = todayISO();
             const filtered = cases.filter(c => {
-                if (filterDate === 'today' && c.date !== todayISO()) return false;
-                if (search && !(c.customerName || '').toLowerCase().includes(search) && !(c.contractNo || '').toLowerCase().includes(search)) return false;
+                if (dateFilter === 'today' && c.date !== today) return false;
+                if (search) {
+                    const hay = `${c.customerName || ''} ${c.contractNo || ''} ${c.product || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
                 return true;
             });
             document.getElementById('case-count-label').textContent = `แสดง ${filtered.length} จาก ${cases.length} เคส`;
             container.innerHTML = filtered.map(c => {
                 const active = c.id === currentCaseId;
-                return `<button type="button" onclick="selectCase('${c.id}')" class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-blue-50 border-ntl-blue shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                return `<button type="button" onclick="selectCase('${escapeHtml(c.id)}')" class="w-full text-left p-3 rounded-2xl border transition ${active ? 'bg-blue-50 border-ntl-blue shadow-sm' : 'bg-white border-slate-200 hover:bg-slate-50'}">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-slate-800 truncate">${c.customerName || 'ลูกค้าใหม่ (ยังไม่ระบุชื่อ)'}</span>
-                        <span class="text-[10px] text-slate-400 shrink-0">${c.date}</span>
+                        <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.customerName || 'ลูกค้าใหม่ (ยังไม่ระบุชื่อ)')}</span>
+                        <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(c.date)}</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">${c.product} • ${c.grade}${c.ncbCode || c.ncbLevel ? ' • NCB ' + (c.ncbCode + c.ncbLevel) : ''}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(c.product)} • ${escapeHtml(c.grade)}${c.ncbCode || c.ncbLevel ? ' • NCB ' + escapeHtml(c.ncbCode + c.ncbLevel) : ''}</p>
                 </button>`;
             }).join('') || '<p class="text-xs text-slate-400 text-center py-4">ไม่พบเคส</p>';
         }
