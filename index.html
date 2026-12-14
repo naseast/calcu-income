@@ -9,6 +9,30 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const fbApp = initializeApp({
+            apiKey: "AIzaSyCIbLI2szUj8uUMFf48rB1ETKcoVypxT-g",
+            authDomain: "calcu-income.firebaseapp.com",
+            projectId: "calcu-income"
+        });
+        window.FirebaseRT = {
+            auth: getAuth(fbApp),
+            db: getFirestore(fbApp),
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            getDocs
+        };
+    </script>
     <script>
         tailwind.config = {
             theme: {
@@ -703,6 +727,7 @@
         let isOfflineMode = false;
         let cloudSaveTimer = null;
         let cloudPollTimer = null;
+        let unsubscribeSnapshot = null;
         let autoLockSeconds = 300;
         let autoLockInterval = null;
         let clipboardClearTimer = null;
@@ -797,6 +822,13 @@
         function lockAndWipe(msg) {
             clearInterval(autoLockInterval);
             clearInterval(cloudPollTimer);
+            if (typeof unsubscribeSnapshot === 'function') {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            if (window.FirebaseRT && window.FirebaseRT.auth && window.FirebaseRT.auth.currentUser) {
+                window.FirebaseRT.signOut(window.FirebaseRT.auth).catch(() => {});
+            }
             cases = [];
             currentCaseId = null;
             authUser = null;
@@ -832,14 +864,29 @@
             };
         }
 
-        async function decryptPayload(docFields) {
-            const iv = Uint8Array.from(atob(docFields.iv.stringValue), c => c.charCodeAt(0));
-            const data = Uint8Array.from(atob(docFields.ciphertext.stringValue), c => c.charCodeAt(0));
+        async function decryptPayload(docData) {
+            const ivStr = typeof docData.iv === 'string' ? docData.iv : docData.iv?.stringValue;
+            const ctStr = typeof docData.ciphertext === 'string' ? docData.ciphertext : docData.ciphertext?.stringValue;
+            if (!ivStr || !ctStr) throw new Error('Invalid encrypted document');
+            const iv = Uint8Array.from(atob(ivStr), c => c.charCodeAt(0));
+            const data = Uint8Array.from(atob(ctStr), c => c.charCodeAt(0));
             const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, data);
             return JSON.parse(new TextDecoder().decode(plain));
         }
 
-        // ==================== AUTH & CLOUD FIRESTORE ====================
+        // ==================== AUTH & REAL-TIME CLOUD FIRESTORE ====================
+        function setCloudPill(text, tone = 'emerald') {
+            const pill = document.getElementById('cloud-status-pill');
+            if (!pill) return;
+            pill.textContent = text;
+            const styles = {
+                emerald: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200',
+                amber: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200',
+                rose: 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
+            };
+            pill.className = styles[tone] || styles.emerald;
+        }
+
         function switchAuthTab(mode) {
             authMode = mode;
             const loginTab = document.getElementById('tab-login');
@@ -862,25 +909,37 @@
             const email = document.getElementById('auth-email').value.trim();
             const password = document.getElementById('auth-password').value;
             const errEl = document.getElementById('auth-error');
+            const btn = document.getElementById('auth-submit-btn');
             errEl.classList.add('hidden');
-            const endpoint = authMode === 'login' ? 'accounts:signInWithPassword' : 'accounts:signUp';
+            if (!window.FirebaseRT) {
+                errEl.textContent = 'กำลังโหลดระบบเชื่อมต่อ Cloud กรุณารอสักครู่แล้วกดอีกครั้ง';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            btn.disabled = true;
             try {
-                const res = await fetch(`https://identitytoolkit.googleapis.com/v1/${endpoint}?key=${FIREBASE_API_KEY}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password, returnSecureToken: true })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data?.error?.message || 'Permission denied on the service.');
-                authUser = { uid: data.localId, email: data.email, idToken: data.idToken };
+                const { auth, signInWithEmailAndPassword, createUserWithEmailAndPassword } = window.FirebaseRT;
+                const cred = authMode === 'login'
+                    ? await signInWithEmailAndPassword(auth, email, password)
+                    : await createUserWithEmailAndPassword(auth, email, password);
+                authUser = { uid: cred.user.uid, email: cred.user.email };
                 isOfflineMode = false;
                 cryptoKey = await deriveCryptoKey(password, authUser.uid);
                 enterMainApp();
-                await loadCasesFromCloud();
-                startCloudAutoSync();
+                startRealtimeCloudSync();
             } catch (err) {
-                errEl.textContent = err.message || 'ไม่สามารถเข้าสู่ระบบได้ กรุณาลองโหมดออฟไลน์หรือตรวจสอบ API Key';
+                let msg = err.message || 'ไม่สามารถเข้าสู่ระบบได้';
+                if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+                    msg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                } else if (err.code === 'auth/email-already-in-use') {
+                    msg = 'อีเมลนี้ถูกใช้งานแล้ว กรุณาสลับไปแท็บเข้าสู่ระบบ';
+                } else if (err.code === 'auth/weak-password') {
+                    msg = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+                }
+                errEl.textContent = msg;
                 errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
             }
         }
 
@@ -889,6 +948,7 @@
             authUser = null;
             cryptoKey = null;
             enterMainApp();
+            setCloudPill('โหมดออฟไลน์ (RAM Only)', 'emerald');
             showToast('เข้าสู่โหมดออฟไลน์ (RAM Only) เรียบร้อยแล้ว');
         }
 
@@ -903,11 +963,17 @@
                 emailLabel.textContent = '| ' + authUser.email;
                 syncBtn.classList.remove('hidden');
                 syncBtn.classList.add('inline-flex');
+                setCloudPill('กำลังเชื่อมต่อ Real-time...', 'amber');
             } else {
                 emailLabel.textContent = '| โหมดออฟไลน์ (RAM Only)';
                 syncBtn.classList.add('hidden');
             }
-            if (cases.length === 0) createNewCase(true);
+            if (cases.length === 0) {
+                const placeholder = makeEmptyCase();
+                placeholder._isPlaceholder = true;
+                cases.unshift(placeholder);
+                currentCaseId = placeholder.id;
+            }
             renderCaseList();
             loadCaseIntoUI(getCurrentCase());
             startAutoLockTimer();
@@ -920,93 +986,136 @@
 
         function scheduleCloudSave(c) {
             if (!authUser || isOfflineMode || !c) return;
+            c._isPlaceholder = false;
+            setCloudPill('กำลังซิงก์ข้อมูล...', 'amber');
             clearTimeout(cloudSaveTimer);
-            cloudSaveTimer = setTimeout(() => saveCaseToCloud(c), 1200);
+            cloudSaveTimer = setTimeout(() => saveCaseToCloud(c), 400);
         }
 
         async function saveCaseToCloud(c) {
-            if (!authUser || isOfflineMode || !cryptoKey) return;
+            if (!authUser || isOfflineMode || !cryptoKey || !window.FirebaseRT) return;
             try {
-                const enc = await encryptPayload(c);
-                const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${authUser.uid}/cases/${c.id}`;
-                await fetch(url, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authUser.idToken}` },
-                    body: JSON.stringify({
-                        fields: {
-                            ciphertext: { stringValue: enc.ciphertext },
-                            iv: { stringValue: enc.iv },
-                            salt: { stringValue: enc.salt },
-                            encrypted: { booleanValue: true },
-                            updatedAt: { integerValue: String(c.updatedAt || Date.now()) },
-                            v: { integerValue: '2' }
-                        }
-                    })
+                const { db, doc, setDoc } = window.FirebaseRT;
+                const cleanObj = { ...c };
+                delete cleanObj._isPlaceholder;
+                const enc = await encryptPayload(cleanObj);
+                const docRef = doc(db, 'users', authUser.uid, 'cases', c.id);
+                await setDoc(docRef, {
+                    ciphertext: enc.ciphertext,
+                    iv: enc.iv,
+                    salt: enc.salt,
+                    encrypted: true,
+                    updatedAt: Number(c.updatedAt || Date.now()),
+                    v: 2
                 });
-                const pill = document.getElementById('cloud-status-pill');
-                if (pill) pill.textContent = 'ซิงก์ Cloud เข้ารหัสแล้ว';
-            } catch (e) {}
+                const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                setCloudPill(`ซิงก์ Real-time แล้ว (${nowStr})`, 'emerald');
+            } catch (e) {
+                setCloudPill('ซิงก์ไม่สำเร็จ: ตรวจสอบสิทธิ์ Firestore', 'rose');
+            }
         }
 
         async function deleteCaseFromCloud(caseId) {
-            if (!authUser || isOfflineMode) return;
+            if (!authUser || isOfflineMode || !window.FirebaseRT) return;
             try {
-                const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${authUser.uid}/cases/${caseId}`;
-                await fetch(url, { method: 'DELETE', headers: { 'Authorization': `Bearer ${authUser.idToken}` } });
+                const { db, doc, deleteDoc } = window.FirebaseRT;
+                await deleteDoc(doc(db, 'users', authUser.uid, 'cases', caseId));
             } catch (e) {}
         }
 
-        async function loadCasesFromCloud(silent = false) {
-            if (!authUser || isOfflineMode || !cryptoKey) return;
-            try {
-                const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/users/${authUser.uid}/cases`;
-                const res = await fetch(url, { headers: { 'Authorization': `Bearer ${authUser.idToken}` } });
-                if (!res.ok) return;
-                const data = await res.json();
-                const docs = data.documents || [];
-                let updated = false;
-                for (const doc of docs) {
-                    const id = doc.name.split('/').pop();
-                    const remoteUpdated = parseInt(doc.fields?.updatedAt?.integerValue || '0', 10);
-                    const local = cases.find(x => x.id === id);
-                    if (!local || remoteUpdated > (local.updatedAt || 0)) {
-                        if (doc.fields?.encrypted?.booleanValue && doc.fields?.ciphertext) {
-                            const decrypted = await decryptPayload(doc.fields);
-                            decrypted.id = id;
-                            decrypted.updatedAt = remoteUpdated;
-                            if (local) {
-                                Object.assign(local, decrypted);
-                            } else {
-                                cases.push(decrypted);
-                            }
-                            updated = true;
+        async function applyRemoteSnapshot(docsList, showNotif = false) {
+            const remoteCases = [];
+            for (const docSnap of docsList) {
+                const data = docSnap.data();
+                if (!data || !data.encrypted || !data.ciphertext) continue;
+                try {
+                    const decrypted = await decryptPayload(data);
+                    decrypted.id = docSnap.id;
+                    decrypted.updatedAt = Number(data.updatedAt || decrypted.updatedAt || 0);
+                    decrypted._isPlaceholder = false;
+                    remoteCases.push(decrypted);
+                } catch (e) {
+                    // ข้ามเคสเก่าที่เข้ารหัสด้วยรหัสผ่าน/เวอร์ชันเดิม เพื่อไม่ให้บล็อกเคสใหม่
+                }
+            }
+
+            if (remoteCases.length > 0) {
+                const remoteMap = new Map(remoteCases.map(rc => [rc.id, rc]));
+                const merged = [];
+                let currentWasUpdatedRemotely = false;
+
+                for (const rc of remoteCases) {
+                    const local = cases.find(x => x.id === rc.id);
+                    if (local && (local.updatedAt || 0) > (rc.updatedAt || 0)) {
+                        merged.push(local);
+                    } else {
+                        if (rc.id === currentCaseId && (!local || rc.updatedAt > (local.updatedAt || 0))) {
+                            currentWasUpdatedRemotely = true;
                         }
+                        merged.push(rc);
                     }
                 }
-                if (updated) {
-                    renderCaseList();
-                    const activeEl = document.activeElement;
-                    const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-                    if (!isTyping) loadCaseIntoUI(getCurrentCase());
+
+                // คงเคสใหม่ที่เพิ่งสร้างในเครื่องและยังซิงก์ไม่เสร็จไว้ (ไม่เก็บเคสเปล่าปลอม)
+                for (const lc of cases) {
+                    if (!remoteMap.has(lc.id) && !lc._isPlaceholder && (Date.now() - (lc.updatedAt || 0) < 10000)) {
+                        merged.push(lc);
+                    }
                 }
-                if (!silent) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อย');
-            } catch (e) {}
+
+                merged.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                const hadOnlyPlaceholder = cases.length === 1 && cases[0]._isPlaceholder;
+                cases = merged;
+
+                if (hadOnlyPlaceholder || !cases.some(x => x.id === currentCaseId)) {
+                    currentCaseId = cases[0].id;
+                    currentWasUpdatedRemotely = true;
+                }
+
+                renderCaseList();
+                const activeEl = document.activeElement;
+                const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT');
+                if (currentWasUpdatedRemotely && !isTyping) {
+                    loadCaseIntoUI(getCurrentCase());
+                }
+            }
+
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            setCloudPill(`เชื่อมต่อ Real-time (${nowStr})`, 'emerald');
+            if (showNotif) showToast('ซิงก์ข้อมูลล่าสุดจาก Cloud เรียบร้อย');
         }
 
-        function manualCloudSync() {
-            loadCasesFromCloud(false);
+        function startRealtimeCloudSync() {
+            if (!authUser || isOfflineMode || !cryptoKey || !window.FirebaseRT) return;
+            if (typeof unsubscribeSnapshot === 'function') {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            const { db, collection, onSnapshot } = window.FirebaseRT;
+            const colRef = collection(db, 'users', authUser.uid, 'cases');
+            unsubscribeSnapshot = onSnapshot(
+                colRef,
+                (snapshot) => {
+                    applyRemoteSnapshot(snapshot.docs, false);
+                },
+                (err) => {
+                    setCloudPill('เชื่อมต่อ Real-time ไม่สำเร็จ', 'rose');
+                    showToast('ไม่สามารถเชื่อมต่อ Firestore: ' + (err.message || 'Permission denied'));
+                }
+            );
         }
 
-        function startCloudAutoSync() {
-            clearInterval(cloudPollTimer);
-            cloudPollTimer = setInterval(() => {
-                if (!document.hidden && authUser && !isOfflineMode) loadCasesFromCloud(true);
-            }, 5000);
+        async function manualCloudSync() {
+            if (!authUser || isOfflineMode || !cryptoKey || !window.FirebaseRT) return;
+            try {
+                setCloudPill('กำลังดึงข้อมูลล่าสุด...', 'amber');
+                const { db, collection, getDocs } = window.FirebaseRT;
+                const snap = await getDocs(collection(db, 'users', authUser.uid, 'cases'));
+                await applyRemoteSnapshot(snap.docs, true);
+            } catch (e) {
+                setCloudPill('ซิงก์ไม่สำเร็จ', 'rose');
+            }
         }
-
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && authUser && !isOfflineMode) loadCasesFromCloud(true);
-        });
 
         // ==================== CASE MANAGEMENT ====================
         function makeEmptyCase() {
