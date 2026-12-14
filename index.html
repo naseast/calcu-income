@@ -465,21 +465,31 @@
                                 <input id="doc-app-workAge" type="text" autocomplete="off" oninput="handleDocChange()" placeholder="อายุงาน / อาชีพ" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none">
                                 <div class="space-y-1">
                                     <select id="doc-app-empStatus" onchange="handleEmpStatusChange()" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs bg-white outline-none">
-                                        <option value="">-- สถานภาพการทำงาน --</option>
-                                        <option value="พนักงานประจำ (รายเดือน)">พนักงานประจำ (รายเดือน)</option>
-                                        <option value="พนักงานประจำ (รายวัน)">พนักงานประจำ (รายวัน)</option>
-                                        <option value="ข้าราชการ / รัฐวิสาหกิจ">ข้าราชการ / รัฐวิสาหกิจ</option>
-                                        <option value="พนักงานชั่วคราว / สัญญาจ้าง">พนักงานชั่วคราว / สัญญาจ้าง</option>
-                                        <option value="เจ้าของกิจการ / หจก. / บริษัท">เจ้าของกิจการ / หจก. / บริษัท</option>
-                                        <option value="ค้าขาย / ธุรกิจส่วนตัว (มีหน้าร้าน)">ค้าขาย / ธุรกิจส่วนตัว (มีหน้าร้าน)</option>
-                                        <option value="ค้าขายออนไลน์ / ตลาดนัด">ค้าขายออนไลน์ / ตลาดนัด</option>
-                                        <option value="ฟรีแลนซ์ / อาชีพอิสระ">ฟรีแลนซ์ / อาชีพอิสระ</option>
-                                        <option value="ไรเดอร์ / ขับรถรับจ้าง">ไรเดอร์ / ขับรถรับจ้าง</option>
-                                        <option value="รับจ้างทั่วไป">รับจ้างทั่วไป</option>
-                                        <option value="เกษตรกร / ประมง / ปศุสัตว์">เกษตรกร / ประมง / ปศุสัตว์</option>
-                                        <option value="อื่นๆ">อื่นๆ</option>
+                                        <option value="">-- สถานภาพการทำงานและรายได้ --</option>
+                                        <option value="เจ้าของกิจการ-มีทะเบียนการค้า">เจ้าของกิจการ-มีทะเบียนการค้า</option>
+                                        <option value="เจ้าของกิจการ-ไม่มีทะเบียนการค้า">เจ้าของกิจการ-ไม่มีทะเบียนการค้า</option>
+                                        <option value="เกษตรกร">เกษตรกร</option>
+                                        <option value="ก่อสร้างรายย่อย">ก่อสร้างรายย่อย</option>
+                                        <option value="ทหาร, ตำรวจ">ทหาร, ตำรวจ</option>
+                                        <option value="นัก น.ส.พ., ทนาย">นัก น.ส.พ., ทนาย</option>
+                                        <option value="นักการเมือง">นักการเมือง</option>
+                                        <option value="เจ้าหน้าที่สรรพากร, เจ้าหน้าที่ สคบ.">เจ้าหน้าที่สรรพากร, เจ้าหน้าที่ สคบ.</option>
+                                        <option value="จักรยานยนต์รับจ้าง">จักรยานยนต์รับจ้าง</option>
+                                        <option value="หาบเร่-แผงลอย">หาบเร่-แผงลอย</option>
+                                        <option value="ลูกจ้างชั่วคราว, พนง.ใน line ผลิต, ลูกจ้างตามงบประมาณ">ลูกจ้างชั่วคราว, พนง.ใน line ผลิต, ลูกจ้างตามงบประมาณ</option>
+                                        <option value="พนักงานส่งเอกสาร, แม่บ้านทำความสะอาด">พนักงานส่งเอกสาร, แม่บ้านทำความสะอาด</option>
+                                        <option value="คนขับแท็กซี่">คนขับแท็กซี่</option>
+                                        <option value="ข้าราชการ">ข้าราชการ</option>
+                                        <option value="พนักงานรัฐวิสาหกิจ">พนักงานรัฐวิสาหกิจ</option>
+                                        <option value="เกษียณราชการ/รัฐวิสาหกิจ(เฉพาะรับบำนาญ)">เกษียณราชการ/รัฐวิสาหกิจ(เฉพาะรับบำนาญ)</option>
+                                        <option value="พนักงานเอกชน">พนักงานเอกชน</option>
+                                        <option value="แพทย์, ทันตแพทย์, สัตวแพทย์, วิศวกร, สถาปัตย์">แพทย์, ทันตแพทย์, สัตวแพทย์, วิศวกร, สถาปัตย์</option>
+                                        <option value="ศาล, อัยการ">ศาล, อัยการ</option>
+                                        <option value="ลูกจ้างทั่วไป">ลูกจ้างทั่วไป</option>
+                                        <option value="พ่อบ้าน/แม่บ้าน">พ่อบ้าน/แม่บ้าน</option>
+                                        <option value="อาชีพ อื่นๆ (ระบุ)">อาชีพ อื่นๆ (ระบุ)</option>
                                     </select>
-                                    <input id="doc-app-empStatus-custom" type="text" autocomplete="off" oninput="handleDocChange()" placeholder="ระบุสถานภาพการทำงาน..." class="hidden w-full rounded-xl border border-amber-300 px-2.5 py-1.5 text-xs bg-white outline-none focus:border-amber-500">
+                                    <input id="doc-app-empStatus-custom" type="text" autocomplete="off" oninput="handleDocChange()" placeholder="ระบุอาชีพอื่นๆ..." class="hidden w-full rounded-xl border border-amber-300 px-2.5 py-1.5 text-xs bg-white outline-none focus:border-amber-500">
                                 </div>
                                 <input id="doc-app-income" type="number" oninput="handleDocChange()" placeholder="รายได้หลักในใบแอป (บาท)" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs bg-white outline-none">
                             </div>
@@ -1129,7 +1139,7 @@
         function toggleEmpStatusCustomInput() {
             const val = getVal('doc-app-empStatus');
             const customEl = document.getElementById('doc-app-empStatus-custom');
-            if (customEl) customEl.classList.toggle('hidden', val !== 'อื่นๆ');
+            if (customEl) customEl.classList.toggle('hidden', val !== 'อาชีพ อื่นๆ (ระบุ)' && val !== 'อื่นๆ');
         }
 
         function handleEmpStatusChange() {
@@ -1689,7 +1699,7 @@
             const { complete, missing } = getDocSummaryLists(c);
             const trBrand = c.docs.trBrand === 'อื่นๆ' ? (c.docs.trBrandCustom || 'อื่นๆ') : c.docs.trBrand;
             const trModel = c.docs.trModel === 'อื่นๆ (ระบุ)' ? (c.docs.trModelCustom || 'อื่นๆ') : c.docs.trModel;
-            const empStatusDisplay = c.docs.appEmpStatus === 'อื่นๆ' ? (c.docs.appEmpStatusCustom || 'อื่นๆ') : c.docs.appEmpStatus;
+            const empStatusDisplay = (c.docs.appEmpStatus === 'อาชีพ อื่นๆ (ระบุ)' || c.docs.appEmpStatus === 'อื่นๆ') ? (c.docs.appEmpStatusCustom || 'อื่นๆ') : c.docs.appEmpStatus;
             const ncb = (c.ncbCode || c.ncbLevel) ? (c.ncbCode + c.ncbLevel) : '-';
             return maskSensitive([
                 `[สรุปวิเคราะห์สินเชื่อ] วันที่ ${c.date}`,
