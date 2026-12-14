@@ -402,14 +402,19 @@
                         </div>
 
                         <!-- Borrower Optional Extra Income & Total -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">รายได้เสริมอื่นๆ ของผู้กู้ (ถ้ามี - บาท/เดือน)</label>
-                                <input type="number" id="b-other-income" oninput="handleCalcInput()" placeholder="0"
-                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">อื่นๆ (คิด 50% - บาท/เดือน)</label>
+                                <input type="number" id="b-other-income-50" oninput="handleCalcInput()" placeholder="0"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">อื่นๆ (คิด 100% - บาท/เดือน)</label>
+                                <input type="number" id="b-other-income-100" oninput="handleCalcInput()" placeholder="0"
+                                    class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-emerald-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-ntl-navy">รวมรายได้ผู้กู้ทั้งหมด (100%)</span>
+                                <span class="text-xs font-extrabold text-ntl-navy">รวมรายได้ผู้กู้ทั้งหมด</span>
                                 <span id="total-borrower-income-display" class="text-lg font-extrabold text-ntl-blue">0 บาท</span>
                             </div>
                         </div>
@@ -509,13 +514,18 @@
                                     <div><label class="block text-[10px] font-bold text-slate-600 mb-1">เดือนที่ 5</label><input type="number" id="g-stmt-5" oninput="handleCalcInput()" placeholder="0" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white"></div>
                                     <div><label class="block text-[10px] font-bold text-slate-600 mb-1">เดือนที่ 6</label><input type="number" id="g-stmt-6" oninput="handleCalcInput()" placeholder="0" class="w-full px-2.5 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white"></div>
                                 </div>
-                                <div id="g-stmt-steps" class="p-3 rounded-xl bg-white border border-emerald-100 text-[11px] text-slate-600">กรอกยอดเดินบัญชีผู้ค้ำ 1–6 เดือน</div>
+                                <div id="g-stmt-steps" class="p-3 rounded-xl bg-white border border-emerald-100 text-[11px] text-slate-600">
+                                    กรอกยอดเดินบัญชีผู้ค้ำ 1–6 เดือนเพื่อคำนวณอัตโนมัติ
+                                </div>
                             </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 items-center">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 items-center">
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-700 mb-1">รายได้เสริมอื่นๆ ของผู้ค้ำ (บาท/เดือน)</label>
-                                    <input type="number" id="g-other-income" oninput="handleCalcInput()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-slate-200 bg-white">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">อื่นๆ ผู้ค้ำ (คิด 50% - บาท)</label>
+                                    <input type="number" id="g-other-income-50" oninput="handleCalcInput()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-amber-200 bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">อื่นๆ ผู้ค้ำ (คิด 100% - บาท)</label>
+                                    <input type="number" id="g-other-income-100" oninput="handleCalcInput()" placeholder="0" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-emerald-200 bg-white">
                                 </div>
                                 <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-0.5">
                                     <div class="flex items-center justify-between text-xs font-bold text-indigo-800">
@@ -1443,9 +1453,9 @@
                 date: getTodayIso(), updatedAt: Date.now(),
                 name: '', ref: '', job: '', product: defaultProduct, productCustom: '',
                 customerType: 'ลูกค้าใหม่', customerGrade: 'B00', ncbLetter: '', ncbNum: '',
-                borrowerCalc: createDefaultPersonCalc(), borrowerOtherIncome: '',
+                borrowerCalc: createDefaultPersonCalc(), borrowerOtherIncome50: '', borrowerOtherIncome100: '',
                 hasGuarantor: false, guarantorName: '', guarantorNcbExplained: false,
-                guarantorCalc: createDefaultPersonCalc(), guarantorOtherIncome: '',
+                guarantorCalc: createDefaultPersonCalc(), guarantorOtherIncome50: '', guarantorOtherIncome100: '',
                 riEnabled: true, livingExpense: '', debtBurden: '',
                 caseRemarks: '', docs: createDefaultDocsState(defaultProduct), note: ''
             };
@@ -1501,7 +1511,8 @@
             document.getElementById('b-has-est').checked = !!bc.hasEst;
             document.getElementById('b-est-income').value = bc.estIncome || '';
             document.getElementById('b-est-input-wrap').classList.toggle('hidden', !bc.hasEst);
-            document.getElementById('b-other-income').value = c.borrowerOtherIncome || '';
+            document.getElementById('b-other-income-50').value = c.borrowerOtherIncome50 || '';
+            document.getElementById('b-other-income-100').value = c.borrowerOtherIncome100 || '';
             switchCalcMode('b', bc.mode || 'slip', false);
 
             document.getElementById('has-guarantor-toggle').checked = !!c.hasGuarantor;
@@ -1517,7 +1528,8 @@
             document.getElementById('g-has-spike').checked = !!gc.hasSpike;
             document.getElementById('g-margin-pct').value = gc.marginPct ?? 100;
             for (let i = 1; i <= 6; i++) document.getElementById(`g-stmt-${i}`).value = gc.stmt[i - 1] || '';
-            document.getElementById('g-other-income').value = c.guarantorOtherIncome || '';
+            document.getElementById('g-other-income-50').value = c.guarantorOtherIncome50 || '';
+            document.getElementById('g-other-income-100').value = c.guarantorOtherIncome100 || '';
             switchCalcMode('g', gc.mode || 'slip', false);
 
             const riEnabled = c.riEnabled !== false;
@@ -1730,6 +1742,7 @@
             d.rbWheel = getVal('doc-rb-wheel');
             d.rbStarter = getVal('doc-rb-starter');
             d.rbTrim = getVal('doc-rb-trim');
+            d.idCard = document.getElementById('doc-idCard').value;
             d.fraud = document.getElementById('doc-fraud').value;
             d.carBook = document.getElementById('doc-carBook').value;
             d.taxInvoice = document.getElementById('doc-taxInvoice').value;
@@ -1778,13 +1791,15 @@
             c.borrowerCalc.estIncome = document.getElementById('b-est-income').value;
             document.getElementById('b-est-input-wrap').classList.toggle('hidden', !c.borrowerCalc.hasEst);
             document.getElementById('b-bonus-wrap').classList.toggle('hidden', !c.borrowerCalc.hasBonus);
-            c.borrowerOtherIncome = document.getElementById('b-other-income').value;
+            c.borrowerOtherIncome50 = document.getElementById('b-other-income-50').value;
+            c.borrowerOtherIncome100 = document.getElementById('b-other-income-100').value;
 
             c.hasGuarantor = document.getElementById('has-guarantor-toggle').checked;
             document.getElementById('guarantor-fields-wrap').classList.toggle('hidden', !c.hasGuarantor);
             c.guarantorNcbExplained = document.getElementById('g-ncb-explained').checked;
             c.guarantorName = document.getElementById('g-name').value;
-            c.guarantorOtherIncome = document.getElementById('g-other-income').value;
+            c.guarantorOtherIncome50 = document.getElementById('g-other-income-50').value;
+            c.guarantorOtherIncome100 = document.getElementById('g-other-income-100').value;
             c.guarantorCalc.totalIncome = document.getElementById('g-total-income').value;
             c.guarantorCalc.baseSalary = document.getElementById('g-base-salary').value;
             c.guarantorCalc.netIncome = document.getElementById('g-net-income').value;
@@ -1891,16 +1906,22 @@
                 ? `กำลังใช้เทียบใบแอป: ${bSrc.priority}. ${bSrc.label} (${fmtNum(bSrc.value)} บ.)`
                 : 'ลำดับเทียบใบแอป: 1. สลิป → 2. Statement → 3. ประเมินรายได้';
 
-            const bTotal = bSrc.value + (parseFloat(c.borrowerOtherIncome) || 0);
+            const bOther50 = (parseFloat(c.borrowerOtherIncome50) || 0) * 0.5;
+            const bOther100 = parseFloat(c.borrowerOtherIncome100) || 0;
+            const bTotal = bSrc.value + bOther50 + bOther100;
             document.getElementById('total-borrower-income-display').textContent = `${fmtNum(bTotal)} บาท`;
 
             const gSlip = calcSlip(c.guarantorCalc);
             const gStmt = calcStmt(c.guarantorCalc);
-            document.getElementById('g-slip-steps').innerHTML = gSlip.html;
-            document.getElementById('g-stmt-steps').innerHTML = gStmt.html;
+            const gSlipStepsEl = document.getElementById('g-slip-steps');
+            const gStmtStepsEl = document.getElementById('g-stmt-steps');
+            if (gSlipStepsEl) gSlipStepsEl.innerHTML = gSlip.html;
+            if (gStmtStepsEl) gStmtStepsEl.innerHTML = gStmt.html;
 
             const gBase = c.guarantorCalc.mode === 'excel' ? gStmt.val : gSlip.val;
-            const gRaw = c.hasGuarantor ? gBase + (parseFloat(c.guarantorOtherIncome) || 0) : 0;
+            const gOther50 = (parseFloat(c.guarantorOtherIncome50) || 0) * 0.5;
+            const gOther100 = parseFloat(c.guarantorOtherIncome100) || 0;
+            const gRaw = c.hasGuarantor ? gBase + gOther50 + gOther100 : 0;
             const gCounted = c.hasGuarantor ? gRaw * (c.guarantorNcbExplained ? 1.0 : 0.5) : 0;
             document.getElementById('g-raw-display').textContent = `${fmtNum(gRaw)} บาท`;
             document.getElementById('g-rule-label').textContent = c.guarantorNcbExplained ? 'ยอดนำมาคิด (100% NCB)' : 'ยอดนำมาคิด (50%)';
@@ -2122,9 +2143,13 @@
         function buildCaseNote(c) {
             const d = c.docs;
             const bSrc = getBorrowerComparisonSource(c);
-            const bTotal = bSrc.value + (parseFloat(c.borrowerOtherIncome) || 0);
+            const bOther50 = (parseFloat(c.borrowerOtherIncome50) || 0) * 0.5;
+            const bOther100 = parseFloat(c.borrowerOtherIncome100) || 0;
+            const bTotal = bSrc.value + bOther50 + bOther100;
             const gBase = c.guarantorCalc.mode === 'excel' ? calcStmt(c.guarantorCalc).val : calcSlip(c.guarantorCalc).val;
-            const gRaw = c.hasGuarantor ? gBase + (parseFloat(c.guarantorOtherIncome) || 0) : 0;
+            const gOther50 = (parseFloat(c.guarantorOtherIncome50) || 0) * 0.5;
+            const gOther100 = parseFloat(c.guarantorOtherIncome100) || 0;
+            const gRaw = c.hasGuarantor ? gBase + gOther50 + gOther100 : 0;
             const gCounted = c.hasGuarantor ? gRaw * (c.guarantorNcbExplained ? 1 : 0.5) : 0;
             const combined = bTotal + gCounted;
             const riEnabled = c.riEnabled !== false;
@@ -2193,6 +2218,11 @@
             window.addEventListener('beforeunload', () => {
                 cases = [];
                 try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && currentUser && !currentUser.offline) {
+                    loadCasesFromCloud();
+                }
             });
             if (window.lucide) lucide.createIcons();
         };
